@@ -284,6 +284,10 @@ test("docs-site builds bilingual public artifact from allowlisted pages", () => 
       assert.match(html, new RegExp(`<meta property="og:image:alt" content="${escapeRegExp(alt)}">`));
       assert.match(html, /<meta name="twitter:card" content="summary_large_image">/);
     }
+    for (const [image, budget] of [[menuCapture.file, 80_000], ["social-card.png", 40_000]]) {
+      const bytes = fs.statSync(path.join(outDir, image)).size;
+      assert.ok(bytes <= budget, `${image} is ${bytes} bytes, over its ${budget}-byte budget; run it through pngquant --quality 90-100`);
+    }
     const card = fs.readFileSync(path.join(outDir, "social-card.png"));
     assert.equal(card.toString("ascii", 1, 4), "PNG");
     assert.deepEqual([card.readUInt32BE(16), card.readUInt32BE(20)], [1200, 630], "social-card.png should be 1200x630");
