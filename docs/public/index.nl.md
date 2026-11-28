@@ -30,7 +30,7 @@ PDTBar maakt rechtstreeks verbinding met PDT:
 
 1. PDTBar openen
 2. Opgeslagen PDT-verbinding controleren
-3. Inloggen bij PDT, of een PDT-token met alleen leesrechten plakken
+3. Zonder verbinding inloggen bij PDT, of een PDT-token met alleen leesrechten plakken
 4. PDT-gegevens lezen zonder iets te wijzigen
 5. Samenvatting tonen
 

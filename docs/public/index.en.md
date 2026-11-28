@@ -28,7 +28,7 @@ PDTBar connects to PDT directly:
 
 1. Open PDTBar
 2. Check the stored PDT connection
-3. Sign in with PDT, or paste a read-only PDT token
+3. If not connected, sign in with PDT, or paste a read-only PDT token
 4. Fetch read-only PDT data
 5. Show the portfolio pulse
 
