@@ -210,6 +210,12 @@ test("docs-site builds bilingual public artifact from allowlisted pages", () => 
 
     assert.match(index, /<ol>\n<li>PDTBar openen<\/li>[\s\S]*?<li>Samenvatting tonen<\/li>\n<\/ol>/, "the Dutch connection flow should be a list, not a clipped code block");
     assert.match(english, /<ol>\n<li>Open PDTBar<\/li>[\s\S]*?<li>Show the portfolio pulse<\/li>\n<\/ol>/, "the English connection flow should be a list, not a clipped code block");
+    assert.match(index, /<title>PDTBar - Rustig portefeuilleoverzicht\.<\/title>/);
+    assert.match(english, /<title>PDTBar - Quiet portfolio pulse\.<\/title>/);
+    assert.match(nestedDutch, /<title>Gids - Rustig portefeuilleoverzicht\.<\/title>/);
+    assert.ok(hasLink(nestedDutch, { href: "#eerste-stap", name: "Link naar deze sectie" }));
+    assert.ok(hasLink(nestedEnglish, { href: "#first-step", name: "Link to this section" }));
+    assert.doesNotMatch(`${index}\n${nestedDutch}`, /Anchor link|Quiet portfolio pulse/, "Dutch pages should carry no English template text");
     assert.match(index, /<h1 id="pdtbar">/, "/#pdtbar should still land on the home heading");
     assert.match(english, /<h1 id="pdtbar">/, "/en/#pdtbar should still land on the home heading");
 

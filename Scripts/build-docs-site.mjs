@@ -24,7 +24,6 @@ const languages = {
 };
 const pdtName = "Portfolio Dividend Tracker";
 const imagesCheckedByPagesWorkflow = ["pdtbar-hero.png"];
-const productTagline = "Quiet portfolio pulse.";
 const installHint = "Homebrew is not supported yet. Use a shared PDTBar.app.zip build for now; public app downloads will be listed on GitHub releases once ready.";
 
 const manifest = readManifest();
@@ -306,7 +305,7 @@ function markdownToHtml(markdown, currentRel) {
       if (level === 1) {
         html.push(`<h1 id="${id}">${inline(text, currentRel)}</h1>`);
       } else {
-        html.push(`<h${level} id="${id}"><a class="anchor" href="#${id}" aria-label="Anchor link">#</a>${inline(text, currentRel)}</h${level}>`);
+        html.push(`<h${level} id="${id}"><a class="anchor" href="#${id}" aria-label="${templateStrings[pageMap.get(currentRel).lang].anchorLink}">#</a>${inline(text, currentRel)}</h${level}>`);
       }
       continue;
     }
@@ -392,7 +391,7 @@ function layout(page, html) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${escapeHtml(page.title)} - ${productTagline}</title>
+  <title>${escapeHtml(page.title)} - ${t.titleTagline}</title>
   <meta name="description" content="${escapeAttr(page.description)}">
   <meta name="theme-color" content="#f5f1e8" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0c1311" media="(prefers-color-scheme: dark)">
