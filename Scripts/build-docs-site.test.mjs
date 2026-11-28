@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { socialCardSvg } from "./docs-site/graphics.mjs";
 import { menuCapture } from "./docs-site/menu-capture.mjs";
 import { strings } from "./docs-site/strings.mjs";
 
@@ -140,6 +142,7 @@ test("docs-site builds bilingual public artifact from allowlisted pages", () => 
       ".nojekyll",
       "pdtbar-hero.png",
       "pdtbar-menu.png",
+      "social-card.png",
     ]) {
       assert.ok(fs.existsSync(path.join(outDir, rel)), `${rel} should exist`);
     }
@@ -275,6 +278,15 @@ test("docs-site builds bilingual public artifact from allowlisted pages", () => 
     assert.match(robots, /Sitemap: https:\/\/bramvr\.github\.io\/pdtbar\/sitemap\.xml/);
     assert.match(social, /PDTBar/);
     assert.match(social, /quiet portfolio pulse/i);
+    for (const [html, alt] of [[index, strings.nl.socialCardAlt], [english, strings.en.socialCardAlt]]) {
+      assert.match(html, /<meta property="og:image" content="https:\/\/bramvr\.github\.io\/pdtbar\/social-card\.png">/);
+      assert.match(html, /<meta property="og:image:width" content="1200">\s*<meta property="og:image:height" content="630">/);
+      assert.match(html, new RegExp(`<meta property="og:image:alt" content="${escapeRegExp(alt)}">`));
+      assert.match(html, /<meta name="twitter:card" content="summary_large_image">/);
+    }
+    const card = fs.readFileSync(path.join(outDir, "social-card.png"));
+    assert.equal(card.toString("ascii", 1, 4), "PNG");
+    assert.deepEqual([card.readUInt32BE(16), card.readUInt32BE(20)], [1200, 630], "social-card.png should be 1200x630");
   } finally {
     fs.rmSync(tempRoot, { recursive: true, force: true });
   }
@@ -299,6 +311,7 @@ test("pages workflow builds, tests, smoke-checks, and skips disabled Pages safel
     "dist/docs-site/llms-full.txt",
     "dist/docs-site/favicon.svg",
     "dist/docs-site/social-card.svg",
+    "dist/docs-site/social-card.png",
     "dist/docs-site/pdtbar-hero.png",
     "dist/docs-site/.nojekyll",
     'grep -q "PDTBar" dist/docs-site/index.html',
@@ -313,6 +326,14 @@ test("pages workflow builds, tests, smoke-checks, and skips disabled Pages safel
   }
 
   assert.match(workflow, /if: github\.event_name != 'pull_request' && github\.ref == 'refs\/heads\/main'/);
+});
+
+test("social-card.png is a render of the current social card SVG", () => {
+  assert.equal(
+    createHash("sha256").update(socialCardSvg()).digest("hex"),
+    "843ae5c7b986919133681baee53c81f9afbe51166dd2693b36cec8f93d86a3c0",
+    "socialCardSvg() changed: re-render docs/public/social-card.png from dist/docs-site/social-card.svg at 1200x630, then update this hash",
+  );
 });
 
 test("docs-site template strings exist in both languages", () => {

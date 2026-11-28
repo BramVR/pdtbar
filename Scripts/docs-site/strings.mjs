@@ -32,6 +32,7 @@ export const strings = {
     calloutMovers: "Big movers",
     calloutPrices: "Prices",
     footerLine: "Local and read-only by default.",
+    socialCardAlt: "PDTBar for Portfolio Dividend Tracker. A quiet portfolio pulse in the macOS menu bar.",
   },
   nl: {
     languageName: "Nederlands",
@@ -66,5 +67,6 @@ export const strings = {
     calloutMovers: "Grote bewegingen",
     calloutPrices: "Recente data",
     footerLine: "Lokaal en standaard alleen-lezen.",
+    socialCardAlt: "PDTBar voor Portfolio Dividend Tracker, met de Engelse tekst A quiet portfolio pulse in the macOS menu bar.",
   },
 };

@@ -23,7 +23,7 @@ const languages = {
   en: { englishName: "English", ogLocale: "en_US" },
 };
 const pdtName = "Portfolio Dividend Tracker";
-const imagesCheckedByPagesWorkflow = ["pdtbar-hero.png"];
+const imagesCheckedByPagesWorkflow = ["pdtbar-hero.png", "social-card.png"];
 const installHint = "Homebrew is not supported yet. Use a shared PDTBar.app.zip build for now; public app downloads will be listed on GitHub releases once ready.";
 
 const manifest = readManifest();
@@ -405,7 +405,12 @@ ${hreflangAlternates(page).map(({ hreflang, href }) => `  <link rel="alternate" 
   <meta property="og:url" content="${canonical}">
   <meta property="og:locale" content="${languages[page.lang].ogLocale}">
   <meta property="og:locale:alternate" content="${languages[alternate.lang].ogLocale}">
-  <meta property="og:image" content="${siteBase}/social-card.svg">
+  <meta property="og:image" content="${siteBase}/social-card.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="${t.socialCardAlt}">
+  <meta name="twitter:card" content="summary_large_image">
   <script>${themePrepaintJs}</script>
   <style>${siteCss}</style>
   <noscript><style>.theme{display:none}</style></noscript>
