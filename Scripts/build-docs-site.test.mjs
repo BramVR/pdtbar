@@ -208,6 +208,8 @@ test("docs-site builds bilingual public artifact from allowlisted pages", () => 
     assert.ok(!hasLink(index, { current: "page", name: "Gids" }));
     assert.ok(hasLink(english, { href: "./", name: "PDTBar", current: "page" }));
 
+    assert.match(index, /<ol>\n<li>PDTBar openen<\/li>[\s\S]*?<li>Samenvatting tonen<\/li>\n<\/ol>/, "the Dutch connection flow should be a list, not a clipped code block");
+    assert.match(english, /<ol>\n<li>Open PDTBar<\/li>[\s\S]*?<li>Show the portfolio pulse<\/li>\n<\/ol>/, "the English connection flow should be a list, not a clipped code block");
     assert.match(index, /<h1 id="pdtbar">/, "/#pdtbar should still land on the home heading");
     assert.match(english, /<h1 id="pdtbar">/, "/en/#pdtbar should still land on the home heading");
 

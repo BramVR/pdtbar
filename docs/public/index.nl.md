@@ -28,13 +28,11 @@ PDTBar gebruikt dezelfde gegevens als PDT, maar heeft een andere rol. PDT blijft
 
 PDTBar maakt rechtstreeks verbinding met PDT:
 
-```text
-PDTBar openen
-opgeslagen PDT-verbinding controleren
-inloggen bij PDT, of een PDT-token met alleen leesrechten plakken
-PDT-gegevens lezen zonder iets te wijzigen
-samenvatting tonen
-```
+1. PDTBar openen
+2. Opgeslagen PDT-verbinding controleren
+3. Inloggen bij PDT, of een PDT-token met alleen leesrechten plakken
+4. PDT-gegevens lezen zonder iets te wijzigen
+5. Samenvatting tonen
 
 Als PDTBar niet verbonden is, toont het menu `Sign in with PDT` en `Use a PDT token…`. Voor dagelijks gebruik heb je de terminal niet nodig.
 
