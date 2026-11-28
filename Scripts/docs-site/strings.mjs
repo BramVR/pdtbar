@@ -32,7 +32,7 @@ export const strings = {
     calloutMovers: "Big movers",
     calloutPrices: "Prices",
     footerLine: "Local and read-only by default.",
-    socialCardAlt: "PDTBar for Portfolio Dividend Tracker. A quiet portfolio pulse in the macOS menu bar.",
+    socialCardAlt: "PDTBar for Portfolio Dividend Tracker. A quiet portfolio pulse in the macOS menu bar. Local, read-only by default, macOS 14 or newer.",
   },
   nl: {
     languageName: "Nederlands",
@@ -44,7 +44,7 @@ export const strings = {
     themeToggle: "Donkere modus aan of uit",
     onThisPage: "Op deze pagina",
     anchorLink: "Link naar deze sectie",
-    titleTagline: "Rustig portefeuilleoverzicht.",
+    titleTagline: "Wat er nu toe doet in je portefeuille.",
     eyebrowFor: "Voor",
     lede: "Wat er nu toe doet in je portefeuille, direct in de macOS-menubalk.",
     install: "Installeer PDTBar",
@@ -67,6 +67,6 @@ export const strings = {
     calloutMovers: "Grote bewegingen",
     calloutPrices: "Recente data",
     footerLine: "Lokaal en standaard alleen-lezen.",
-    socialCardAlt: "PDTBar voor Portfolio Dividend Tracker, met de Engelse tekst A quiet portfolio pulse in the macOS menu bar.",
+    socialCardAlt: "PDTBar voor Portfolio Dividend Tracker. Wat er nu toe doet in je portefeuille, direct in de macOS-menubalk. Lokaal, standaard alleen-lezen, macOS 14 of nieuwer.",
   },
 };

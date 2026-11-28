@@ -211,11 +211,11 @@ test("docs-site builds bilingual public artifact from allowlisted pages", () => 
     assert.ok(!hasLink(index, { current: "page", name: "Gids" }));
     assert.ok(hasLink(english, { href: "./", name: "PDTBar", current: "page" }));
 
-    assert.match(index, /<ol>\n<li>PDTBar openen<\/li>[\s\S]*?<li>Samenvatting tonen<\/li>\n<\/ol>/, "the Dutch connection flow should be a list, not a clipped code block");
-    assert.match(english, /<ol>\n<li>Open PDTBar<\/li>[\s\S]*?<li>Show the portfolio pulse<\/li>\n<\/ol>/, "the English connection flow should be a list, not a clipped code block");
-    assert.match(index, /<title>PDTBar - Rustig portefeuilleoverzicht\.<\/title>/);
+    assert.match(index, /<ol>\n<li>PDTBar openen<\/li>[\s\S]*?<li>Samenvatting tonen<\/li>\n<\/ol>/, "the Dutch connection flow should be an ordered list");
+    assert.match(english, /<ol>\n<li>Open PDTBar<\/li>[\s\S]*?<li>Show the portfolio pulse<\/li>\n<\/ol>/, "the English connection flow should be an ordered list");
+    assert.match(index, /<title>PDTBar - Wat er nu toe doet in je portefeuille\.<\/title>/);
     assert.match(english, /<title>PDTBar - Quiet portfolio pulse\.<\/title>/);
-    assert.match(nestedDutch, /<title>Gids - Rustig portefeuilleoverzicht\.<\/title>/);
+    assert.match(nestedDutch, /<title>Gids - Wat er nu toe doet in je portefeuille\.<\/title>/);
     assert.ok(hasLink(nestedDutch, { href: "#eerste-stap", name: "Link naar deze sectie" }));
     assert.ok(hasLink(nestedEnglish, { href: "#first-step", name: "Link to this section" }));
     assert.doesNotMatch(`${index}\n${nestedDutch}`, /Anchor link|Quiet portfolio pulse/, "Dutch pages should carry no English template text");
@@ -290,7 +290,7 @@ test("docs-site builds bilingual public artifact from allowlisted pages", () => 
     }
     const card = fs.readFileSync(path.join(outDir, "social-card.png"));
     assert.equal(card.toString("ascii", 1, 4), "PNG");
-    assert.deepEqual([card.readUInt32BE(16), card.readUInt32BE(20)], [1200, 630], "social-card.png should be 1200x630");
+    assert.deepEqual([card.readUInt32BE(16), card.readUInt32BE(20)], [1200, 630]);
   } finally {
     fs.rmSync(tempRoot, { recursive: true, force: true });
   }
@@ -329,10 +329,16 @@ test("pages workflow builds, tests, smoke-checks, and skips disabled Pages safel
     assert.match(workflow, new RegExp(escapeRegExp(expected)));
   }
 
+  assert.equal(workflow.match(/^ {10}test -s dist\/docs-site\/social-card\.png$/gm)?.length, 2, "both the build and deploy smoke steps should check social-card.png");
   assert.match(workflow, /if: github\.event_name != 'pull_request' && github\.ref == 'refs\/heads\/main'/);
 });
 
-test("social-card.png is a render of the current social card SVG", () => {
+test("social-card.png and socialCardSvg() are the pair that was rendered together", () => {
+  assert.equal(
+    createHash("sha256").update(fs.readFileSync(path.join(root, "docs", "public", "social-card.png"))).digest("hex"),
+    "ea8e2207a9f15510f2a784c7fe735e1260b453fc236935d0780bf384087c9789",
+    "docs/public/social-card.png changed: it must be a 1200x630 render of dist/docs-site/social-card.svg; update both hashes together",
+  );
   assert.equal(
     createHash("sha256").update(socialCardSvg()).digest("hex"),
     "843ae5c7b986919133681baee53c81f9afbe51166dd2693b36cec8f93d86a3c0",
