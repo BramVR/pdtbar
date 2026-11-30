@@ -52,7 +52,7 @@ The image must show the Concentration Stack icon in its highlighted state and th
 
 ## Gotchas
 
-- Fixtures with a prior snapshot (`big-mover.json`) seed it only through `real-user-pulse`. A plain `verify_pdtbar.sh launch` has no prior, so big-mover deltas may not show.
+- Fixtures with a prior snapshot (`big-mover.json`) seed it only through `real-user-pulse` and `portfolio-summary-proof`, which wraps it. Both are opt-in. A plain `verify_pdtbar.sh launch` has no prior, so big-mover deltas may not show.
 - `fixture-proof` and `menu-polish-proof` render descriptors to SVG. They are not real menu pixels and must not stand as the only UI proof.
 - A fixture launch without `--snapshot-dir` writes to a temp dir. Always go through `verify_pdtbar.sh`.
 - Data health is a row in the Data section (`pdtbar.row.dataHealth`), not its own section. It is hidden while healthy and while stale or unknown price dates are its only cause, and shown for anything else, including while access is checking or details are filling. A fixture launch counts as fetched and connected, so `concentration-pressure.json`, whose prices are merely stale, shows no Data health row. When shown, its rows are Source, Access, Cache, Prices, Detail fill, Read state, and Diagnostics, and they describe PDT API access.

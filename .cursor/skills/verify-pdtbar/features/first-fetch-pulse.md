@@ -13,7 +13,7 @@ Proof that it works: `<app-support>/pdtbar/state/latest-portfolio-snapshot.json`
 
 ## How to get to it (user POV)
 
-Launch PDTBar, wait for the status icon to stop showing fetch progress, then click the menu bar icon. The pulse sits at the top of the menu.
+Launch PDTBar, wait for the status icon to stop showing fetch progress, then click the menu bar icon. The pulse sits right under the portfolio summary row at the top of the menu.
 
 ## Driving it with pdtbar-smoke
 
@@ -37,7 +37,7 @@ Scripts/verify_pdtbar.sh capture screenshot "$RUN" pulse-menu
 Scripts/verify_pdtbar.sh stop "$RUN"
 ```
 
-The image must show the status item and the open menu with `Pulse` at the top and the attention rows under it. It shows the fixture pulse, not a scripted first fetch. Label it that way.
+The image must show the status item and the open menu with the portfolio summary row on top, then `Pulse` and its attention rows. It shows the fixture pulse, not a scripted first fetch. Label it that way.
 
 ## Sync failure states (#191)
 
