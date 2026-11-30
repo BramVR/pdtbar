@@ -20,7 +20,7 @@ description: "Check a PDT API background detail refresh change against its TLA+ 
 
 ## Covered code and sync commit
 
-Sync commit: `cd4d474` (#307). The model was last confirmed against the code at this commit. The 2026-11-16 upkeep read every covered hunk from `b7139da` (#290, the squash of `bcbbcf9`, same `Sources/`): only #300 touched a covered file, `PDTSyncFailure.swift`, with visibility and display-text changes that leave `endsSync` as it was. #307's last price comes from the base holdings, so no request, phase, or facet was added.
+Sync commit: `b59937f` (#326). The model was last confirmed against the code at this commit. The 2026-11-30 upkeep read every covered hunk from `cd4d474` (#307): #315 and #323 drop comments only, and #320 moves `ScriptedPDTHTTPTransport` out of `PDTAPIClient.swift` and makes each scripted reply name its request. No covered symbol changed.
 
 - `PDTAPIBackgroundDetailRefresh.refresh` in `Sources/PDTBarCore/PDTAPIBackgroundDetailRefresh.swift`: the checkpoints, `setLastSyncFailure(nil)`, the base fetch and its catch, `record`, `optionalPhase`, the three facet closures, the price batch loop, the performance progress and final checkpoint, the outcome, the `refreshedPulse` call, `setLastSyncFailure(failures.last)`. Also `fetch` and `throwIfCancelled` in the same type.
 - `PDTAPIBackgroundDetailRefresh.preserveOptionalDetails` and `priceSeriesWithPriorFallback`. #250 moved these statics from the deleted Claude PDTBackgroundDetailRefresh without a behavior change.
@@ -32,7 +32,7 @@ Sync commit: `cd4d474` (#307). The model was last confirmed against the code at 
 Every action's comment names the statement or symbol it models. To see whether a change touches this model, run:
 
 ```bash
-git diff cd4d474 -- Sources/PDTBarCore/PDTAPIBackgroundDetailRefresh.swift Sources/PDTBarCore/PDTSyncFailure.swift Sources/PDTBarCore/PDTAPIClient.swift Sources/PDTBarCore/Persistence.swift Sources/PDTBarCore/PDTCancellation.swift
+git diff b59937f -- Sources/PDTBarCore/PDTAPIBackgroundDetailRefresh.swift Sources/PDTBarCore/PDTSyncFailure.swift Sources/PDTBarCore/PDTAPIClient.swift Sources/PDTBarCore/Persistence.swift Sources/PDTBarCore/PDTCancellation.swift
 ```
 
 Recheck the model when a hunk falls inside one of the symbols above.
@@ -48,12 +48,12 @@ formal/background-detail-refresh/mutations.sh
 
 Expected at the sync commit:
 
-- `check.sh` runs the model and exits 1 unless it prints `No error has been found` with 1,470 states generated, 989 distinct, depth 15, in about a second. Any failure means the change broke something or the model needs updating.
+- `check.sh` runs the model in about a second, prints `1470 states generated, 989 distinct states found` and `background-detail-refresh: passes`, and exits 1 when TLC finds an error. It does not compare the state count, so read it. The full run (`Scripts/formal/tlc.sh formal/background-detail-refresh/BackgroundDetailRefresh.tla`) reports depth 15. Any failure means the change broke something or the model needs updating.
 - `mutations.sh` prints one row per mutation with the invariant it expects to be violated, in about 8 seconds, and exits nonzero when any row misses (the model lost its teeth).
 
 ## Mutations
 
-Each row breaks one statement of the model the way a code change could. Each was confirmed at `bcbbcf9` and again at `cd4d474`.
+Each row breaks one statement of the model the way a code change could. Each was confirmed at `bcbbcf9`, `cd4d474`, and `b59937f`.
 
 - `perPhaseCommit`: an optional phase that refreshed its facet commits it, the Claude refresh's shape. Caught by `OneCommitAtEnd`.
 - `optionalIgnoresSyncEnded`: `optionalPhase` loses `guard !syncEnded`. Caught by `NoRequestAfterSyncEnded`.
