@@ -24,5 +24,5 @@ Models and their skills name Swift code by symbol (`PDTLaunchRuntime.signIn`, `P
 ## Models
 
 - `launch-runtime`: launch, PDT connection check / sign-in / disconnect, first fetch, cached pulse, background refresh wiring. Skill `verify-launch-runtime`. Check: `formal/launch-runtime/check.sh`. Mutations: `formal/launch-runtime/mutations.sh`.
-- `pulse-read-state`: mark-as-read, read-state reset, snapshot commit ordering. Skill `verify-pulse-read-state`. Check: `formal/pulse-read-state/check.sh`.
-- `background-detail-refresh`: the PDT API refresh's phases, paged facets, sync-ending failures, cancellation checkpoints, single snapshot commit, outcome, and stored sync failure. Skill `verify-background-detail-refresh`. Mutations: `formal/background-detail-refresh/mutations.sh`.
+- `pulse-read-state`: mark-as-read, read-state reset, snapshot commit ordering. Skill `verify-pulse-read-state`. Check: `formal/pulse-read-state/check.sh`, which also runs its `broken_*` configs as the mutations.
+- `background-detail-refresh`: the PDT API refresh's phases, paged facets, sync-ending failures, cancellation checkpoints, single snapshot commit, outcome, and stored sync failure. Skill `verify-background-detail-refresh`. Check: `formal/background-detail-refresh/check.sh`. Mutations: `formal/background-detail-refresh/mutations.sh`.

@@ -24,7 +24,7 @@ OUT=.build/verify-pdtbar/settings-$(date +%Y%m%d-%H%M%S)
 swift run pdtbar-smoke portfolio-values-settings-proof --artifacts "$OUT/evidence" --snapshot-dir "$OUT/settings-snapshot"
 ```
 
-It writes `pdtbar-portfolio-values-settings-proof.json` (`visibleSensitiveTexts`, `hiddenTexts`, `relaunchHiddenTexts`, `restoredTexts`, `snapshotUnchangedOnToggle`) and PNGs: a crop around the toggle through Peekaboo (`--peekaboo`, default `/opt/homebrew/bin/peekaboo`) and the masked menu through `/usr/sbin/screencapture`.
+It writes `pdtbar-portfolio-values-settings-proof.json` (`visibleSensitiveTexts`, `hiddenTexts`, `relaunchHiddenTexts`, `restoredTexts`, `snapshotUnchangedOnToggle`) and PNGs: a crop around the toggle through Peekaboo (`--peekaboo`, default `/opt/homebrew/bin/peekaboo`), falling back to `/usr/sbin/screencapture` when Peekaboo fails, and the masked menu through `/usr/sbin/screencapture`.
 
 The masking rules, without the window or the click, are prompt-free from the descriptor:
 

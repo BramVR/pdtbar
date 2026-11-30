@@ -96,7 +96,7 @@ swift run pdtbar-dev descriptor --fixture docs/pdt/fixtures/quiet-no-pressure.js
 
 ## Visual capture
 
-Use it whenever you collect PR proof for a change the menu shows. It is opt-in tooling. It takes real pixels of the status item and its open menu from a `verify_pdtbar.sh launch` run, cropped to those windows, so a PR can carry inline PNG proof. It needs an unlocked, awake, visible screen and Screen Recording already granted to the host. It never requests either permission. It opens the menu only when Accessibility is already granted. Nothing in the app or the default gate (`swift run pdtbar-checks`, `Scripts/test.sh`) calls it.
+Use it whenever you collect PR proof for a change the menu shows. It is opt-in tooling. It takes real pixels of the status item and its open menu from a `verify_pdtbar.sh launch` run, cropped to those windows, so a PR can carry inline PNG proof. It needs an unlocked, awake, visible screen and Screen Recording already granted to the host. It never requests either permission. It opens the menu only when Accessibility is already granted. Nothing in the app or the gate (`./Scripts/check.sh`, which CI runs) calls it.
 
 ```bash
 swift build --product pdtbar && swift build --product pdtbar-capture
@@ -127,7 +127,7 @@ Scripts/verify_pdtbar.sh stop <run-dir>
 
 ## Helpers
 
-- `Scripts/verify_pdtbar.sh launch [fixture] | launch-scripted <script.json> [seed-snapshot.json] | doctor <run-dir> | stop <run-dir> | can-capture | capture screenshot <run-dir> <name> | capture record <run-dir> <name> <seconds> | menu-walk <run-dir> | menu-smoke | menu-measure <fixture.json> | menu-measure --scripted <script.json> <seed-snapshot.json> | auth-states [out-dir]` is executable and syntax-checked by `make check`. Capture runs `.build/debug/pdtbar-capture preflight | screenshot | record | walk | measure | press` (`Sources/PDTBarCapture`). `press`, `walk`, and `measure` need Accessibility already granted. Every subcommand but `preflight` and `press` takes pixels.
+- `Scripts/verify_pdtbar.sh launch [fixture] | launch-scripted <script.json> [seed-snapshot.json] | doctor <run-dir> | stop <run-dir> | can-capture | capture screenshot <run-dir> <name> | capture record <run-dir> <name> <seconds> | menu-walk <run-dir> | menu-smoke | menu-measure <fixture.json> | menu-measure --scripted <script.json> <seed-snapshot.json> | auth-states [out-dir]` is executable and syntax-checked by `./Scripts/check.sh scripts`. Capture runs `.build/debug/pdtbar-capture preflight | screenshot | record | walk | measure | press` (`Sources/PDTBarCapture`). `press`, `walk`, and `measure` need Accessibility already granted. Every subcommand but `preflight` and `press` takes pixels.
 - `swift run pdtbar-smoke` with no arguments prints every scenario and its flags.
 
-Keep this skill and `features/` honest as behavior changes with `/maintain-verification-skill`, if installed, or by hand. When a journey fails because a precondition is missing, record why under that feature's Gotchas. Never weaken the journey to make it pass.
+Keep this skill and `features/` honest as behavior changes with `/maintain-verification-skill`, if installed, or by hand. `pdtbar-checks` (`checkVerifySkillNamesEveryCommand`) fails when a `pdtbar-smoke` scenario or flag or a `verify_pdtbar.sh` command is missing here, or when this skill runs one that does not exist. When a journey fails because a precondition is missing, record why under that feature's Gotchas. Never weaken the journey to make it pass.

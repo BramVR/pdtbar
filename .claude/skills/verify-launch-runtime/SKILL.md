@@ -13,7 +13,7 @@ Run it when a change touches any covered function below, the order of main-queue
 
 ## Coverage
 
-Sync commit: `cd4d474` (#307). Confirmed by the 2026-11-16 upkeep, which read every covered hunk from `79bf904` (#303): #306 moved `Connection not saved` to the Data section and folds held token refreshes, #304 fits the menu to the screen; none changes a step, guard, flag, or role the model tracks. After you confirm the model still describes the covered code at a newer commit, move this line forward. Never move it without that check.
+Sync commit: `b59937f` (#326). Confirmed by the 2026-11-30 upkeep, which read every covered hunk from `cd4d474` (#307): #315 and #323 drop comments only, #319 renders money in `MenuDescriptorRenderer.swift` through `PortfolioValueText` and leaves `refreshActionRow` as it was, and #310 adds `ScriptedPDTConnection.checkHoldFile`, a hold that only scripted smokes set. The model's own edits since (#312, #323) are comments. None changes a step, guard, flag, or role the model tracks. After you confirm the model still describes the covered code at a newer commit, move this line forward. Never move it without that check.
 
 `Sources/PDTBarCore/LaunchRuntime.swift`:
 - `PDTLaunchState` and its `offersSignIn` / `offersCheckAgain` / `offersDisconnect`.
