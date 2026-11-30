@@ -26,13 +26,11 @@ PDTBar uses the same data as PDT for a different job. PDT remains the full dashb
 
 PDTBar connects to PDT directly:
 
-```text
-open PDTBar
-check the stored PDT connection
-sign in with PDT, or paste a read-only PDT token
-fetch read-only PDT data
-show the portfolio pulse
-```
+1. Open PDTBar
+2. Check the stored PDT connection
+3. If not connected, sign in with PDT, or paste a read-only PDT token
+4. Fetch read-only PDT data
+5. Show the portfolio pulse
 
 When PDTBar is not connected, the menu offers `Sign in with PDT` and `Use a PDT token…`. You do not need the terminal for daily use.
 
