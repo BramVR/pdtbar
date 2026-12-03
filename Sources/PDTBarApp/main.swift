@@ -604,7 +604,7 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate
         NSLayoutConstraint.activate([
             grid.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: PortfolioSummaryGridLayout.horizontalPadding),
             grid.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -PortfolioSummaryGridLayout.horizontalPadding),
-            grid.topAnchor.constraint(equalTo: container.topAnchor, constant: 4),
+            grid.centerYAnchor.constraint(equalTo: container.centerYAnchor),
             grid.bottomAnchor.constraint(lessThanOrEqualTo: container.bottomAnchor, constant: -4),
             total.widthAnchor.constraint(equalTo: grid.widthAnchor),
             performance.widthAnchor.constraint(equalTo: grid.widthAnchor),
