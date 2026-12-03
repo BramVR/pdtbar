@@ -581,7 +581,7 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate
         let total = makeSummaryMetric(
             label: "Total portfolio value",
             value: summary.totalValue,
-            valueFont: NSFont.systemFont(ofSize: NSFont.systemFontSize + 4, weight: .semibold)
+            valueFont: NSFont.monospacedDigitSystemFont(ofSize: NSFont.systemFontSize + 4, weight: .semibold)
         )
         let metrics = summary.performanceMetrics.map { makeSummaryMetric(label: $0.label, value: $0.value) }
         let performance = NSStackView(views: metrics)
@@ -613,7 +613,7 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate
     private func makeSummaryMetric(
         label: String,
         value: String,
-        valueFont: NSFont = NSFont.menuFont(ofSize: NSFont.systemFontSize)
+        valueFont: NSFont = NSFont.monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
     ) -> NSStackView {
         let labelField = NSTextField(labelWithString: label)
         labelField.font = NSFont.menuFont(ofSize: NSFont.smallSystemFontSize)
