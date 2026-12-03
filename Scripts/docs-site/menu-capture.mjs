@@ -1,5 +1,5 @@
 // Each callout's `y` is the percent down this exact image where its row sits, and `captionY` is
-// where the figure caption starts, below the last callout. Re-measure them when the capture is replaced.
+// where the figure caption starts, below the last callout.
 export const menuCapture = {
   file: "pdtbar-menu.png",
   width: 780,

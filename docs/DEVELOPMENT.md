@@ -78,7 +78,9 @@ The hero shows `docs/public/pdtbar-menu.png`, a 2x capture of the open menu with
 fixture data. To replace it, crop the new capture inside the menu window edge,
 because the page draws the window frame. Then update `width`, `height`, each
 callout's `y`, and `captionY` in `Scripts/docs-site/menu-capture.mjs`, and the
-`captureAlt` strings.
+`captureAlt` strings. `make docs-site-test` fails when `width` or `height`
+differs from the PNG. Nothing checks the callout positions, so look at the built
+hero page.
 
 ## Developer Commands
 
