@@ -580,7 +580,8 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate
 
         let total = makeSummaryMetric(
             label: "Total portfolio value",
-            value: summary.totalValue
+            value: summary.totalValue,
+            valueFont: NSFont.systemFont(ofSize: NSFont.systemFontSize + 4, weight: .semibold)
         )
         let metrics = summary.performanceMetrics.map { makeSummaryMetric(label: $0.label, value: $0.value) }
         let performance = NSStackView(views: metrics)
@@ -611,7 +612,8 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate
 
     private func makeSummaryMetric(
         label: String,
-        value: String
+        value: String,
+        valueFont: NSFont = NSFont.menuFont(ofSize: NSFont.systemFontSize)
     ) -> NSStackView {
         let labelField = NSTextField(labelWithString: label)
         labelField.font = NSFont.menuFont(ofSize: NSFont.smallSystemFontSize)
@@ -620,7 +622,7 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate
         labelField.maximumNumberOfLines = 2
 
         let valueField = NSTextField(labelWithString: value)
-        valueField.font = NSFont.menuFont(ofSize: NSFont.systemFontSize)
+        valueField.font = valueFont
         valueField.textColor = NSColor.labelColor
         valueField.lineBreakMode = .byWordWrapping
         valueField.maximumNumberOfLines = 2
