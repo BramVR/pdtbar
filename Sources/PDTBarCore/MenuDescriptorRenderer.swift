@@ -307,7 +307,7 @@ public enum MenuDescriptorRenderer {
         guard performance.cagr == nil, performance.hasInsufficientCAGRPeriod else {
             return portfolioSummaryPercent(performance.cagr)
         }
-        return "Too short to annualize"
+        return MenuRowPortfolioSummary.cagrTooShort
     }
 
     private static func portfolioSummaryPercent(_ value: Double?) -> String? {
