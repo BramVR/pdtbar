@@ -231,7 +231,8 @@ swift run pdtbar-smoke scripted-api-snapshot
 
 This uses no network, no real credentials, and no Keychain. It replays
 `docs/pdt/fixtures/api/full/`, each reply keyed by its provenance request,
-through `PDTAPIDataSource`, fails on an unscripted request or an unused reply, and writes
+through `PDTAPIDataSource` (all but the performance and gains replies, which only
+the background refresh asks for), fails on an unscripted request or an unused reply, and writes
 `pdtbar-scripted-api-snapshot-proof.json` with the request paths, GET-only and
 PDT-origin checks, per-facet counts, and the degraded flag. It fails if any facet
 degrades or the fake token appears in the proof.
@@ -431,7 +432,7 @@ refresh is in progress. It then verifies complete refreshed data replaces the
 snapshot and pulse only after the scripted fetch finishes: the snapshot must
 equal the one `PDTAPIBackgroundDetailRefresh` builds in-process from the same
 seed and replies (6 holdings against the seed's 9), and the event log must be
-`check` and the eight refresh requests in order. A second launch whose holdings
+`check` and the ten refresh requests in order. A second launch whose holdings
 requests all answer `503` proves the previous snapshot stays in place, equal to
 the seed, with `check` and one holdings request per attempt in the event log,
 and the menu shows `Details fill failed` plus `Fill details again`. Both

@@ -43,12 +43,17 @@ PDT MCP (#250).
   numeric strings on purpose. No `_meta` keys.
   - `full/` — every facet: GBX/FX and second-currency cash holdings, an inactive
     zero-worth row and a closed row, two calendar pages with an estimated event,
-    a dividend correction pair, x-ray offset pages, symbol quotes, prices/batch.
+    a dividend correction pair, x-ray offset pages, symbol quotes, prices/batch,
+    and performance bounds with a gain that gives a three-year CAGR.
     Drives `swift run pdtbar-smoke scripted-api-snapshot`.
   - `quiet-no-pressure/`, `concentration-pressure/` — the MCP fixtures of the same
-    name in REST envelopes, for pressure parity tests.
+    name in REST envelopes, for pressure parity tests. Their performance replies
+    cover the other two summary states: a 60-day period (`Too short to
+    annualize`) and bounds that are null (no gains request, no CAGR).
   - Assumed, not yet seen live: calendar, dividend, and symbol-quote row fields
-    match the MCP tools; x-ray items carry `weight` (0-100) beside `symbolName`.
+    match the MCP tools; x-ray items carry `weight` (0-100) beside `symbolName`;
+    performance and gains follow openapi v0.10.1, with `totalGainsPercentage` a
+    numeric string in `full` and a JSON number in `quiet-no-pressure`.
   - [`provenance.json`](fixtures/api/provenance.json) — the bodies are
     synthetic, hold no account data, were written for #265 against PDT REST
     docs v0.8.1 and checked against ADR-0002's live envelope findings, and were
