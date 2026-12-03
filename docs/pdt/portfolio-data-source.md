@@ -111,7 +111,7 @@ Normalization the seam owns (all pure logic, no UI):
 - **X-ray holdings are weight-only in the normalized snapshot** for the status
   icon concentration scalar; underlying names/ISINs/tickers are not needed.
 - **Portfolio performance stays period-explicit.** Total value continues to use
-  normalized holdings/PDT's reported total source. Total increase comes directly
+  normalized holdings/PDT's reported total source. Total gain comes directly
   from `totalGainsPercentage` (REST `GET /v1/portfolio/gains`, MCP
   `pdt-get-portfolio-gains`) requested for PDT's
   `oldestPortfolioDate...latestPortfolioDate` bounds. Its fraction semantics

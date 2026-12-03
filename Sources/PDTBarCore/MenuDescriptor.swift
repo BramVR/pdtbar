@@ -342,7 +342,7 @@ public struct MenuRowPortfolioSummary: Codable, Equatable {
     }
 
     public var performanceMetrics: [(label: String, value: String, isFigure: Bool)] {
-        [("CAGR", cagr), ("Total increase", totalIncrease)].compactMap { label, value in
+        [("CAGR", cagr), ("Total gain", totalIncrease)].compactMap { label, value in
             value.map { (label, $0, $0 != Self.cagrTooShort) }
         }
     }

@@ -161,7 +161,7 @@ struct PortfolioSummaryTests {
         #expect(summary.cagr == nil)
         #expect(summary.totalIncrease == "+5.0%")
         #expect(summary.showsPerformance)
-        #expect(summary.accessibilityLabel == "Total portfolio value, EUR 51,200.00; Total increase, +5.0%")
+        #expect(summary.accessibilityLabel == "Total portfolio value, EUR 51,200.00; Total gain, +5.0%")
     }
 
     @Test("Short performance periods explain unavailable CAGR with values shown or hidden")
