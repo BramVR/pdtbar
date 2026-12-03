@@ -5,24 +5,25 @@ description: "Check a PDT API background detail refresh change against its TLA+ 
 
 # Verify background detail refresh
 
-`formal/background-detail-refresh/BackgroundDetailRefresh.tla` models one run of `PDTAPIBackgroundDetailRefresh.refresh`. It covers the phase order, paged facets, the `syncEnded` skip, the cancellation checkpoints, the single snapshot commit, the outcome, and the stored sync failure. TLC checks every request outcome in every phase, every page count a paged facet can stop at, two price batches, and a cancel landing between any two steps.
+`formal/background-detail-refresh/BackgroundDetailRefresh.tla` models one run of `PDTAPIBackgroundDetailRefresh.refresh`. It covers the phase order, paged facets, the performance phase, the `syncEnded` skip, the cancellation checkpoints, the single snapshot commit, the outcome, and the stored sync failure. TLC checks every request outcome in every phase, every page count a paged facet can stop at, two price batches, and a cancel landing between any two steps.
 
 ## Promises checked
 
 - `OneCommitAtEnd`. The snapshot is written at most once, and only by `PressureRunner.refreshedPulse` after the last phase. A counter of snapshot writes carries the check.
 - `AbortWritesNothing`. A failed base fetch, or a cancel that lands before the last `throwIfCancelled`, leaves the snapshot and the pulse read state untouched.
 - `NoRequestAfterSyncEnded`. Once a failure that ends the sync is recorded, no later phase or price batch sends a request. The kinds that end it are written out in the model apart from `PDTSyncFailure.Kind.endsSync`, so a classifier change shows up.
-- `FailedSliceKeepsPrior`. A facet or price batch that failed or was skipped keeps the prior snapshot's data. Nothing is lost.
+- `FailedSliceKeepsPrior`. A carried facet (allocation, X-ray, income) or price batch that failed or was skipped keeps the prior snapshot's data. Nothing is lost.
+- `PerformanceNeverCarried`. Performance comes only from this run. A failed or skipped performance phase leaves no CAGR, never the prior snapshot's.
 - `FreshFacetReadEveryPage`. X-ray or income is replaced only by a call that read every page. A slow or failed first page, or a later page that fails, keeps the prior facet (#275). A ghost, `pagesBehind`, records the pages behind each fresh facet.
-- `OutcomeHonest`. The outcome is `degraded` exactly when some facet or price batch was not refreshed.
+- `OutcomeHonest`. The outcome is `degraded` exactly when some facet, performance included, or price batch was not refreshed.
 - `StoredFailureIsThisRuns`. Once `refresh` has run its first statement, `SnapshotStore.lastSyncFailure()` never holds an earlier run's failure, a cancel before the first checkpoint included (#289). A returned refresh leaves `failures.last`, or none.
 - `Terminates`. The refresh always returns or throws.
 
 ## Covered code and sync commit
 
-Sync commit: `b59937f` (#326). The model was last confirmed against the code at this commit. The 2026-11-30 upkeep read every covered hunk from `cd4d474` (#307): #315 and #323 drop comments only, and #320 moves `ScriptedPDTHTTPTransport` out of `PDTAPIClient.swift` and makes each scripted reply name its request. No covered symbol changed.
+Sync commit: `b59937f` (#326). The model was last confirmed against the code at this commit. The 2026-11-30 upkeep read every covered hunk from `cd4d474` (#307): #315 and #323 drop comments only, and #320 moves `ScriptedPDTHTTPTransport` out of `PDTAPIClient.swift` and makes each scripted reply name its request. No covered symbol changed. #328 then made performance an optional phase that requests, can fail, and records like the facets. The model, its `PerformanceNeverCarried` invariant, and the `performanceCarried` row were updated with that change, so a diff from `b59937f` shows the performance closure as already modeled.
 
-- `PDTAPIBackgroundDetailRefresh.refresh` in `Sources/PDTBarCore/PDTAPIBackgroundDetailRefresh.swift`: the checkpoints, `setLastSyncFailure(nil)`, the base fetch and its catch, `record`, `optionalPhase`, the three facet closures, the price batch loop, the performance progress and final checkpoint, the outcome, the `refreshedPulse` call, `setLastSyncFailure(failures.last)`. Also `fetch` and `throwIfCancelled` in the same type.
+- `PDTAPIBackgroundDetailRefresh.refresh` in `Sources/PDTBarCore/PDTAPIBackgroundDetailRefresh.swift`: the checkpoints, `setLastSyncFailure(nil)`, the base fetch and its catch, `record`, `optionalPhase`, the three facet closures, the price batch loop, the performance closure (`.performance` for the refresh day, then `.gains` only when `APIPerformanceEnvelope.portfolioPeriod` parses) and the final checkpoint after it, the outcome, the `refreshedPulse` call, `setLastSyncFailure(failures.last)`. Also `fetch` and `throwIfCancelled` in the same type.
 - `PDTAPIBackgroundDetailRefresh.preserveOptionalDetails` and `priceSeriesWithPriorFallback`. #250 moved these statics from the deleted Claude PDTBackgroundDetailRefresh without a behavior change.
 - `PDTSyncFailure.Kind.endsSync` in `Sources/PDTBarCore/PDTSyncFailure.swift`.
 - `PDTAPIClient.send`, `sendOnce`, `collectPages`, and `collectOffsets` in `Sources/PDTBarCore/PDTAPIClient.swift`. Only the cancel check before each request is modeled, the fact that every failure reaches `fetch` as a `PDTAPIRequestFailure`, and the fact that a paged call returns rows only after its last page.
@@ -48,12 +49,12 @@ formal/background-detail-refresh/mutations.sh
 
 Expected at the sync commit:
 
-- `check.sh` runs the model in about a second, prints `1470 states generated, 989 distinct states found` and `background-detail-refresh: passes`, and exits 1 when TLC finds an error. It does not compare the state count, so read it. The full run (`Scripts/formal/tlc.sh formal/background-detail-refresh/BackgroundDetailRefresh.tla`) reports depth 15. Any failure means the change broke something or the model needs updating.
+- `check.sh` runs the model in about a second, prints `2747 states generated, 1851 distinct states found` and `background-detail-refresh: passes`, and exits 1 when TLC finds an error. It does not compare the state count, so read it. The full run (`Scripts/formal/tlc.sh formal/background-detail-refresh/BackgroundDetailRefresh.tla`) reports depth 16. Any failure means the change broke something or the model needs updating.
 - `mutations.sh` prints one row per mutation with the invariant it expects to be violated, in about 8 seconds, and exits nonzero when any row misses (the model lost its teeth).
 
 ## Mutations
 
-Each row breaks one statement of the model the way a code change could. Each was confirmed at `bcbbcf9`, `cd4d474`, and `b59937f`.
+Each row breaks one statement of the model the way a code change could. Each was confirmed at `bcbbcf9`, `cd4d474`, and `b59937f`, and again with #328's performance phase.
 
 - `perPhaseCommit`: an optional phase that refreshed its facet commits it, the Claude refresh's shape. Caught by `OneCommitAtEnd`.
 - `optionalIgnoresSyncEnded`: `optionalPhase` loses `guard !syncEnded`. Caught by `NoRequestAfterSyncEnded`.
@@ -65,7 +66,8 @@ Each row breaks one statement of the model the way a code change could. Each was
 - `cancelBeforeFailureClear`: the #289 fix reverted, so `throwIfCancelled` runs before `setLastSyncFailure(nil)`. Caught by `StoredFailureIsThisRuns`. TLC's shortest trace: the cancel lands, `Start` throws, and the earlier run's failure is still stored.
 - `zeroPageCommits`: #275's shape. A paged call that read no page returns an empty list as success. Caught by `FreshFacetReadEveryPage`. TLC's shortest trace: X-ray reads 0 of 2 pages and is marked fresh.
 - `partialPagesCommit`: a paged call that failed after some pages returns the rows it collected. Caught by `FreshFacetReadEveryPage`.
-- `noFinalCancelCheck`: the `throwIfCancelled` before `refreshedPulse` is dropped. Caught by `AbortWritesNothing`. TLC's shortest trace: income fails with an ending kind, price history is skipped with no checkpoint, the cancel lands, and the commit runs.
+- `performanceCarried`: `preserveOptionalDetails` starts carrying `snapshot.performance`. Caught by `PerformanceNeverCarried`. The Swift side of the same break fails `PDTAPIBackgroundDetailRefreshTests.performanceIsNotCarriedForward`.
+- `noFinalCancelCheck`: the `throwIfCancelled` after the performance phase is dropped. Caught by `AbortWritesNothing`. TLC's shortest trace: income fails with an ending kind, price history and performance are skipped with no checkpoint, the cancel lands, and the commit runs.
 
 Dropping the `if !syncEnded` around the price block fails nothing, and the model is right about that. The per-batch gate already stops every request, and skipping the block leaves the same prior series.
 
@@ -92,7 +94,7 @@ Atomicity the model relies on:
 ## Modeling choices
 
 - Each request is one `PDTAPIClient` call whose retries, pages, backoff, token refresh retry, and semaphore wait are folded into its final outcome: success or one `PDTSyncFailure.Kind`.
-- Each optional phase is one step. Its call ends after `read` pages, from 0 up to the facet's page count, and only a full read succeeds. `PageCount = 2` is the smallest count with both a zero-page and a partial read. Income's two requests are one call. A change that sends income's dividends request after the calendar request ended the sync would not show.
+- Each optional phase is one step. Its call ends after `read` pages, from 0 up to the facet's page count, and only a full read succeeds. `PageCount = 2` is the smallest count with both a zero-page and a partial read. Income's two requests are one call, and so are performance's: `.performance`, then `.gains` only for bounds that parse. Bounds that do not parse send no gains request and still succeed, with no CAGR. A change that sends income's dividends request after the calendar request ended the sync, or `.gains` after `.performance` ended it, would not show.
 - `Kinds = {"reconnect", "rateLimited", "server"}`: lost access, the 429 that outlasted the client's retries, and a failure that does not end the sync. The other ending kinds behave like `reconnect`.
 - `ChunkCount = 2`: the smallest count where an ending failure in one batch can be followed by another batch.
 - The base failure's kind does not matter. It always throws.
@@ -117,7 +119,7 @@ When a covered symbol changes on purpose:
 - The app side: `startBackgroundPortfolioRefresh`, `applicationWillTerminate`'s wait, and `PDTLaunchRuntime`. `formal/launch-runtime` checks the wiring.
 - `PDTAPIClient` internals: retry delays, the `Retry-After` cap, the token refresh retry, and the request semaphore. `PDTAPIClientTests` cover them.
 - A `URLError.cancelled` without the flag set. It becomes a recorded `.cancelled` failure that does not end the sync.
-- Progress callbacks, snapshot contents beyond `prior` / `fresh` / `none`, and performance, which is always unavailable and never carried.
+- Progress callbacks, snapshot contents beyond `prior` / `fresh` / `none`, and the CAGR math in `PortfolioPerformanceSummary.build`, which `PortfolioSummaryTests` cover.
 
 ## History
 
