@@ -583,7 +583,9 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate
             value: summary.totalValue,
             valueFont: NSFont.monospacedDigitSystemFont(ofSize: NSFont.systemFontSize + 4, weight: .semibold)
         )
-        let metrics = summary.performanceMetrics.map { makeSummaryMetric(label: $0.label, value: $0.value) }
+        let metrics = summary.performanceMetrics.map {
+            makeSummaryMetric(label: $0.label, value: $0.value, valueColor: $0.isFigure ? .labelColor : .secondaryLabelColor)
+        }
         let performance = NSStackView(views: metrics)
         performance.orientation = .horizontal
         performance.alignment = .top
@@ -613,7 +615,8 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate
     private func makeSummaryMetric(
         label: String,
         value: String,
-        valueFont: NSFont = NSFont.monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
+        valueFont: NSFont = NSFont.monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular),
+        valueColor: NSColor = .labelColor
     ) -> NSStackView {
         let labelField = NSTextField(labelWithString: label)
         labelField.font = NSFont.menuFont(ofSize: NSFont.smallSystemFontSize)
@@ -623,7 +626,7 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate
 
         let valueField = NSTextField(labelWithString: value)
         valueField.font = valueFont
-        valueField.textColor = NSColor.labelColor
+        valueField.textColor = valueColor
         valueField.lineBreakMode = .byWordWrapping
         valueField.maximumNumberOfLines = 2
 

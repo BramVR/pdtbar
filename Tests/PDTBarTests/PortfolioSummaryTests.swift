@@ -106,6 +106,7 @@ struct PortfolioSummaryTests {
 
         #expect(summary.cagr == expected)
         #expect(summary.totalIncrease == expected)
+        #expect(summary.performanceMetrics.map(\.isFigure) == [true, true])
     }
 
     @Test("Summary is above overview and owns all three portfolio metrics")
@@ -185,6 +186,7 @@ struct PortfolioSummaryTests {
 
         #expect(shown.cagr == "Too short to annualize")
         #expect(shown.totalIncrease == "+5.0%")
+        #expect(shown.performanceMetrics.map(\.isFigure) == [false, true])
         #expect(shown.accessibilityLabel.contains("CAGR, Too short to annualize"))
         #expect(hidden.totalValue == PortfolioValueDisplaySettings.hiddenPlaceholder)
         #expect(hidden.cagr == "Too short to annualize")
