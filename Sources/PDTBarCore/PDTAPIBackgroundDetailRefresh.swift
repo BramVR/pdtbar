@@ -180,7 +180,24 @@ public final class PDTAPIBackgroundDetailRefresh: @unchecked Sendable {
             }
         }
 
-        progress(BackgroundDetailRefreshProgress(phase: .performance, detail: "Performance unavailable"))
+        try optionalPhase(.performance) {
+            let performanceResource = PDTAPIResource.performance(dateFrom: snapshotAsOf, dateTo: snapshotAsOf)
+            let performance = try fetch(performanceResource, phase: .performance, cancellation: cancellation) {
+                try client.getReportingAttempts(performanceResource, as: APIPerformanceEnvelope.self, cancellation: cancellation)
+            }
+            guard let period = performance.portfolioPeriod else {
+                return
+            }
+            let gainsResource = PDTAPIResource.gains(dateFrom: period.start, dateTo: period.end)
+            let gains = try fetch(gainsResource, phase: .performance, cancellation: cancellation) {
+                try client.getReportingAttempts(gainsResource, as: APIGainsEnvelope.self, cancellation: cancellation)
+            }
+            snapshot.performance = PortfolioPerformanceSummary.build(
+                totalGainPercentage: gains.data.totalGainsPercentage,
+                periodStart: period.start,
+                periodEnd: period.end
+            )
+        }
         try throwIfCancelled(cancellation)
 
         let outcome: PDTBackgroundDetailRefreshOutcome = failures.isEmpty ? .completed : .degraded

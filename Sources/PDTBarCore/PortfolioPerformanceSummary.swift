@@ -80,7 +80,7 @@ private func performanceElapsedDays(periodStart: String?, periodEnd: String?) ->
     return end.timeIntervalSince(start) / (24 * 60 * 60)
 }
 
-private func performanceDate(_ value: String?) -> Date? {
+func performanceDate(_ value: String?) -> Date? {
     guard let value else { return nil }
     let formatter = dayFormatter()
     formatter.isLenient = false
