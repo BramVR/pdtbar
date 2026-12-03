@@ -150,7 +150,7 @@ Base ==
 \* optionalPhase(.allocation / .xRay / .income / .performance): the `!syncEnded` guard skips
 \* the phase with no request and no checkpoint. Otherwise fill() sends its
 \* requests. Success sets the facet. A PhaseFailed is recorded and the facet
-\* keeps the prior. Then throwIfCancelled. `read` is how many pages came
+\* keeps what it held. Then throwIfCancelled. `read` is how many pages came
 \* back before the call ended. Only a call that read every page succeeds.
 \* Any shorter read, a slow or failed first page included, throws a
 \* PhaseFailed. Income's two requests are one call here, and so are
@@ -302,14 +302,12 @@ AbortWritesNothing == (phase = "threw" \/ cancelEarly) => (writes = 0 /\ ~readRe
 \* Once a failure that ends the sync is recorded, no later request is sent.
 NoRequestAfterSyncEnded == ~lateRequest
 
-\* "fresh" is only set by a successful fetch, so a facet or price batch that
+\* "fresh" is only set by a successful fetch, so a carried facet or price batch that
 \* failed or was skipped keeps the prior.
 FailedSliceKeepsPrior ==
     /\ \A f \in Carried : snap[f] \in {"prior", "fresh"}
     /\ \A c \in Chunks : prices[c] \in {"prior", "fresh"}
 
-\* Performance comes only from this run: a failed or skipped performance phase
-\* leaves no CAGR, never the prior snapshot's.
 PerformanceNeverCarried == snap["performance"] \in {"none", "fresh"}
 
 \* A facet is replaced only by a call that read every page (#275). A slow
