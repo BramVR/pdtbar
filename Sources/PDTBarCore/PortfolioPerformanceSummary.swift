@@ -81,7 +81,7 @@ private func performanceElapsedDays(periodStart: String?, periodEnd: String?) ->
 }
 
 func performanceDate(_ value: String?) -> Date? {
-    guard let value else { return nil }
+    guard let value, value.utf8.count == 10 else { return nil }
     let formatter = dayFormatter()
     formatter.isLenient = false
     guard let date = formatter.date(from: value), formatter.string(from: date) == value else {

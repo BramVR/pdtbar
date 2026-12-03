@@ -107,13 +107,14 @@ struct PDTAPIBackgroundDetailRefreshTests {
 
         let result = try refresh(transport, store: store).refresh(cancellation: nil, progress: { _ in })
 
+        #expect(sent(transport.requests, to: "/v1/portfolio/gains").count == 1)
         #expect(result.outcome == .completed)
         #expect(result.failures.isEmpty)
         #expect(try summaryCard(result).cagr == nil)
     }
 
     @Test(
-        "Portfolio bounds that are missing or not plain days send no gains request and leave CAGR out",
+        "Portfolio bounds that are missing, not plain days, or reversed send no gains request and leave CAGR out",
         arguments: [
             #"{}"#,
             #"{"oldestPortfolioDate":null,"latestPortfolioDate":"2026-06-22"}"#,
@@ -122,6 +123,8 @@ struct PDTAPIBackgroundDetailRefreshTests {
             #"{"oldestPortfolioDate":"2023-06-22T00:00:00+00:00","latestPortfolioDate":"2026-06-22"}"#,
             #"{"oldestPortfolioDate":"2023-02-30","latestPortfolioDate":"2026-06-22"}"#,
             #"{"oldestPortfolioDate":20230622,"latestPortfolioDate":"2026-06-22"}"#,
+            #"{"oldestPortfolioDate":"2023-06-22","latestPortfolioDate":"10000-01-01"}"#,
+            #"{"oldestPortfolioDate":"2026-06-22","latestPortfolioDate":"2023-06-22"}"#,
         ]
     )
     func invalidBoundsSendNoGainsRequest(data: String) throws {
@@ -133,6 +136,7 @@ struct PDTAPIBackgroundDetailRefreshTests {
 
         let result = try refresh(transport, store: store).refresh(cancellation: nil, progress: { _ in })
 
+        #expect(sent(transport.requests, to: "/v1/portfolio/performance").count == 1)
         #expect(sent(transport.requests, to: "/v1/portfolio/gains").isEmpty)
         #expect(result.outcome == .completed)
         #expect(try summaryCard(result).cagr == nil)

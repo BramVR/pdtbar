@@ -215,7 +215,8 @@ struct APIPerformanceEnvelope: Decodable {
 
     var portfolioPeriod: (start: String, end: String)? {
         guard let start = data.oldestPortfolioDate, let end = data.latestPortfolioDate,
-              performanceDate(start) != nil, performanceDate(end) != nil
+              let startDay = performanceDate(start), let endDay = performanceDate(end),
+              startDay <= endDay
         else {
             return nil
         }
