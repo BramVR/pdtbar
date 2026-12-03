@@ -6,15 +6,15 @@
 (*                                                                         *)
 (* The refresh is sequential. It fetches the base holdings, then the       *)
 (* allocation, X-ray, and income facets, then price history in batches of  *)
-(* PDTAPIResource.pricesBatchLimit quote ids, and fills one in-memory      *)
-(* snapshot. PressureRunner.refreshedPulse writes the store once, after    *)
-(* the last phase. Each request is one PDTAPIClient call whose own         *)
-(* retries, pages, and backoff are folded into its final outcome: success  *)
-(* or one PDTSyncFailure.Kind. X-ray and income are paged. collectPages   *)
-(* and collectOffsets return rows only after the last page, and a page     *)
-(* that fails fails the whole call, so a partial read is a failure. A     *)
-(* failure whose kind endsSync sets `syncEnded`, and every later phase and *)
-(* price batch is skipped without a request.                               *)
+(* PDTAPIResource.pricesBatchLimit quote ids, then performance, and fills  *)
+(* one in-memory snapshot. PressureRunner.refreshedPulse writes the store  *)
+(* once, after the last phase. Each request is one PDTAPIClient call whose *)
+(* own retries, pages, and backoff are folded into its final outcome:      *)
+(* success or one PDTSyncFailure.Kind. X-ray and income are paged.         *)
+(* collectPages and collectOffsets return rows only after the last page,   *)
+(* and a page that fails fails the whole call, so a partial read is a      *)
+(* failure. A failure whose kind endsSync sets `syncEnded`, and every      *)
+(* later phase and price batch is skipped without a request.               *)
 (*                                                                         *)
 (* Cancellation (PDTCancellation) is one flag that only turns on. The      *)
 (* client checks it before every request, and fetch's catch rethrows it as *)
@@ -26,7 +26,8 @@
 (*                                                                         *)
 (* Slice values: "prior" = carried from the previous snapshot by           *)
 (* preserveOptionalDetails or priceSeriesWithPriorFallback, "fresh" =      *)
-(* fetched in this run, "none" = lost.                                     *)
+(* fetched in this run, "none" = lost, or for performance not fetched:     *)
+(* preserveOptionalDetails never carries snapshot.performance.             *)
 (***************************************************************************)
 EXTENDS Naturals, Sequences
 
@@ -35,7 +36,9 @@ CONSTANTS
     PageCount,    \* pages behind each paged facet (X-ray offsets, income pages)
     Kinds         \* PDTSyncFailure.Kind values a request may end with
 
-Facets == {"allocation", "xRay", "income"}
+Facets == {"allocation", "xRay", "income", "performance"}
+\* The facets preserveOptionalDetails carries from the prior snapshot.
+Carried == Facets \ {"performance"}
 \* getAllReportingAttempts follows pages for these; distributions is one GET.
 PagesOf(f) == IF f \in {"xRay", "income"} THEN PageCount ELSE 1
 Chunks == 1 .. ChunkCount
@@ -50,7 +53,7 @@ EndsSyncByContract == {"reconnect", "readAccessMissing", "accessPaused", "forbid
 
 \* Statements that run before the final throwIfCancelled. A cancel that lands
 \* here must stop the refresh before it writes anything.
-BeforeFinalCheck == {"start", "base", "priceHistory", "priceChunk", "priceMerge", "performance"} \cup Facets
+BeforeFinalCheck == {"start", "base", "priceHistory", "priceChunk", "priceMerge", "finalCheck"} \cup Facets
 AfterCommit == {"readReset", "storeFailure", "returned"}
 
 VARIABLES
@@ -81,6 +84,7 @@ NextOf(p) ==
     CASE p = "allocation" -> "xRay"
       [] p = "xRay" -> "income"
       [] p = "income" -> "priceHistory"
+      [] p = "performance" -> "finalCheck"
 
 \* record(_:): append the failure; a kind that endsSync sets syncEnded.
 Record(p, k) ==
@@ -94,7 +98,7 @@ Init ==
     /\ cancelled = FALSE
     /\ syncEnded = FALSE
     /\ failures = <<>>
-    /\ snap = [f \in Facets |-> "prior"]
+    /\ snap = [f \in Facets |-> IF f \in Carried THEN "prior" ELSE "none"]
     /\ pagesBehind = [f \in Facets |-> 0]
     /\ chunkRes = [c \in Chunks |-> "pending"]
     /\ prices = [c \in Chunks |-> "prior"]
@@ -143,13 +147,16 @@ Base ==
     /\ UNCHANGED <<chunk, cancelled, syncEnded, failures, snap, pagesBehind, chunkRes, prices>>
     /\ UNCHANGED <<outcome, writes, readReset, ended, lateRequest, cancelEarly>>
 
-\* optionalPhase(.allocation / .xRay / .income): the `!syncEnded` guard skips
+\* optionalPhase(.allocation / .xRay / .income / .performance): the `!syncEnded` guard skips
 \* the phase with no request and no checkpoint. Otherwise fill() sends its
 \* requests. Success sets the facet. A PhaseFailed is recorded and the facet
-\* keeps the prior. Then throwIfCancelled. `read` is how many pages came
+\* keeps what it held. Then throwIfCancelled. `read` is how many pages came
 \* back before the call ended. Only a call that read every page succeeds.
 \* Any shorter read, a slow or failed first page included, throws a
-\* PhaseFailed. Income's two requests are one call here.
+\* PhaseFailed. Income's two requests are one call here, and so are
+\* performance's: .performance for the refresh day, then .gains only when
+\* APIPerformanceEnvelope.portfolioPeriod parses. Bounds that do not parse
+\* send no gains request and still succeed, with no CAGR.
 Optional(p) ==
     /\ phase = p
     /\ IF syncEnded
@@ -221,10 +228,10 @@ PriceMerge ==
     /\ UNCHANGED <<chunk, cancelled, syncEnded, failures, snap, pagesBehind, chunkRes>>
     /\ UNCHANGED <<outcome, writes, readReset, storedFailure, ended, lateRequest, cancelEarly>>
 
-\* progress(.performance, "Performance unavailable"), then the last
-\* throwIfCancelled. Nothing from here to the return checks the flag.
-Performance ==
-    /\ phase = "performance"
+\* The throwIfCancelled after optionalPhase(.performance), which skips its own
+\* checkpoint once syncEnded. Nothing from here to the return checks the flag.
+FinalCheck ==
+    /\ phase = "finalCheck"
     /\ phase' = IF cancelled THEN "threw" ELSE "commit"
     /\ UNCHANGED <<chunk, cancelled, syncEnded, failures, snap, pagesBehind, chunkRes, prices>>
     /\ UNCHANGED <<outcome, writes, readReset, storedFailure, ended, lateRequest, cancelEarly>>
@@ -263,7 +270,7 @@ Finished ==
 
 Next ==
     \/ Cancel \/ Start \/ Base \/ \E p \in Facets : Optional(p)
-    \/ PriceEnter \/ PriceChunk \/ PriceMerge \/ Performance
+    \/ PriceEnter \/ PriceChunk \/ PriceMerge \/ FinalCheck
     \/ Commit \/ ReadReset \/ StoreFailure
     \/ Finished
 
@@ -273,7 +280,7 @@ Spec == Init /\ [][Next]_vars /\ WF_vars(Next)
 (* Properties                                                              *)
 
 TypeOK ==
-    /\ phase \in {"start", "base", "priceHistory", "priceChunk", "priceMerge", "performance",
+    /\ phase \in {"start", "base", "priceHistory", "priceChunk", "priceMerge", "finalCheck",
                   "commit", "readReset", "storeFailure", "returned", "threw"} \cup Facets
     /\ chunk \in Chunks
     /\ failures \in Seq(FailurePhases)
@@ -295,11 +302,13 @@ AbortWritesNothing == (phase = "threw" \/ cancelEarly) => (writes = 0 /\ ~readRe
 \* Once a failure that ends the sync is recorded, no later request is sent.
 NoRequestAfterSyncEnded == ~lateRequest
 
-\* "fresh" is only set by a successful fetch, so a facet or price batch that
+\* "fresh" is only set by a successful fetch, so a carried facet or price batch that
 \* failed or was skipped keeps the prior.
 FailedSliceKeepsPrior ==
-    /\ \A f \in Facets : snap[f] \in {"prior", "fresh"}
+    /\ \A f \in Carried : snap[f] \in {"prior", "fresh"}
     /\ \A c \in Chunks : prices[c] \in {"prior", "fresh"}
+
+PerformanceNeverCarried == snap["performance"] \in {"none", "fresh"}
 
 \* A facet is replaced only by a call that read every page (#275). A slow
 \* or failed first page, or a later page that fails, keeps the prior.

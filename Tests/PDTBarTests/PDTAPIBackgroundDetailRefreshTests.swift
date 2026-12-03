@@ -32,8 +32,136 @@ struct PDTAPIBackgroundDetailRefreshTests {
         #expect(!saved.incomeEvents.isEmpty)
         #expect(saved.incomeEvents.nonEmptyAllSatisfy { $0.quoteId != nil })
         #expect(Set(saved.priceSeries.map(\.quoteId)) == [9001, 9004])
-        #expect(saved.performance == nil)
+        #expect(try summaryCard(result).cagr == "+9.4%")
         #expect(store.lastSyncFailure() == nil)
+    }
+
+    @Test("CAGR annualizes PDT's gain over the portfolio's own date bounds, read for the refresh day")
+    func cagrReadsPortfolioBoundsThenGains() throws {
+        let store = try temporaryStore()
+        defer { try? FileManager.default.removeItem(at: store.directory) }
+        let transport = ScriptedPDTHTTPTransport(exchanges: try fullScript())
+
+        let result = try refresh(transport, store: store).refresh(cancellation: nil, progress: { _ in })
+
+        let performance = try #require(sent(transport.requests, to: "/v1/portfolio/performance").first)
+        #expect(query(performance, "dateFrom") == ["2026-06-22"])
+        #expect(query(performance, "dateTo") == ["2026-06-22"])
+        let gains = try #require(sent(transport.requests, to: "/v1/portfolio/gains").first)
+        #expect(query(gains, "dateFrom") == ["2023-06-22"])
+        #expect(query(gains, "dateTo") == ["2026-06-22"])
+        #expect(transport.requests.nonEmptyAllSatisfy { $0.httpMethod == "GET" })
+        #expect(result.outcome == .completed)
+        let card = try summaryCard(result)
+        #expect(card.cagr == "+9.4%")
+        #expect(card.totalIncrease == "+31.0%")
+    }
+
+    @Test(
+        "Each REST scenario's performance reply shows CAGR, says the period is too short, or leaves CAGR out",
+        arguments: [
+            ("full", "+9.4%" as String?, true),
+            ("quiet-no-pressure", "Too short to annualize", true),
+            ("concentration-pressure", nil, false),
+        ]
+    )
+    func scenarioPerformance(scenario: String, cagr: String?, asksForGains: Bool) throws {
+        let store = try temporaryStore()
+        defer { try? FileManager.default.removeItem(at: store.directory) }
+        let transport = ScriptedPDTHTTPTransport(exchanges: try fullScript(performanceFrom: scenario))
+
+        let result = try refresh(transport, store: store).refresh(cancellation: nil, progress: { _ in })
+
+        #expect(transport.scriptErrors.isEmpty)
+        #expect(result.outcome == .completed)
+        #expect(try summaryCard(result).cagr == cagr)
+        #expect(!sent(transport.requests, to: "/v1/portfolio/gains").isEmpty == asksForGains)
+    }
+
+    @Test(
+        "PDT's gain percentage reads the same as a numeric string or a JSON number",
+        arguments: [#""0.31""#, "0.31"]
+    )
+    func gainsPercentageStringOrNumber(percentage: String) throws {
+        let store = try temporaryStore()
+        defer { try? FileManager.default.removeItem(at: store.directory) }
+        let transport = ScriptedPDTHTTPTransport(exchanges: try fullScript([
+            "GET /v1/portfolio/gains": ok(#"{"data":{"totalGainsPercentage":\#(percentage)},"meta":[]}"#),
+        ]))
+
+        let result = try refresh(transport, store: store).refresh(cancellation: nil, progress: { _ in })
+
+        #expect(try summaryCard(result).cagr == "+9.4%")
+    }
+
+    @Test(
+        "A missing, null, or non-numeric gain percentage leaves CAGR out without degrading the refresh",
+        arguments: [#"{}"#, #"{"totalGainsPercentage":null}"#, #"{"totalGainsPercentage":"n/a"}"#]
+    )
+    func unreadableGainsPercentageIsQuiet(data: String) throws {
+        let store = try temporaryStore()
+        defer { try? FileManager.default.removeItem(at: store.directory) }
+        let transport = ScriptedPDTHTTPTransport(exchanges: try fullScript([
+            "GET /v1/portfolio/gains": ok(#"{"data":\#(data),"meta":[]}"#),
+        ]))
+
+        let result = try refresh(transport, store: store).refresh(cancellation: nil, progress: { _ in })
+
+        #expect(sent(transport.requests, to: "/v1/portfolio/gains").count == 1)
+        #expect(result.outcome == .completed)
+        #expect(result.failures.isEmpty)
+        #expect(try summaryCard(result).cagr == nil)
+    }
+
+    @Test(
+        "Portfolio bounds that are missing, not plain days, or reversed send no gains request and leave CAGR out",
+        arguments: [
+            #"{}"#,
+            #"{"oldestPortfolioDate":null,"latestPortfolioDate":"2026-06-22"}"#,
+            #"{"oldestPortfolioDate":"2023-06-22","latestPortfolioDate":null}"#,
+            #"{"oldestPortfolioDate":"2023-6-22","latestPortfolioDate":"2026-06-22"}"#,
+            #"{"oldestPortfolioDate":"2023-06-22T00:00:00+00:00","latestPortfolioDate":"2026-06-22"}"#,
+            #"{"oldestPortfolioDate":"2023-02-30","latestPortfolioDate":"2026-06-22"}"#,
+            #"{"oldestPortfolioDate":20230622,"latestPortfolioDate":"2026-06-22"}"#,
+            #"{"oldestPortfolioDate":"2023-06-22","latestPortfolioDate":"10000-01-01"}"#,
+            #"{"oldestPortfolioDate":"2026-06-22","latestPortfolioDate":"2023-06-22"}"#,
+        ]
+    )
+    func invalidBoundsSendNoGainsRequest(data: String) throws {
+        let store = try temporaryStore()
+        defer { try? FileManager.default.removeItem(at: store.directory) }
+        let transport = ScriptedPDTHTTPTransport(exchanges: try fullScript([
+            "GET /v1/portfolio/performance": ok(#"{"data":\#(data),"meta":[]}"#),
+        ]))
+
+        let result = try refresh(transport, store: store).refresh(cancellation: nil, progress: { _ in })
+
+        #expect(sent(transport.requests, to: "/v1/portfolio/performance").count == 1)
+        #expect(sent(transport.requests, to: "/v1/portfolio/gains").isEmpty)
+        #expect(result.outcome == .completed)
+        #expect(try summaryCard(result).cagr == nil)
+    }
+
+    @Test(
+        "A failed performance or gains request degrades the refresh, names its endpoint, and shows no CAGR",
+        arguments: [
+            ("GET /v1/portfolio/performance" as ScriptedPDTHTTPTransport.Request, PDTAPIEndpoint.performance),
+            ("GET /v1/portfolio/gains", .gains),
+        ]
+    )
+    func performanceFailureDegrades(request: ScriptedPDTHTTPTransport.Request, endpoint: PDTAPIEndpoint) throws {
+        let store = try temporaryStore()
+        defer { try? FileManager.default.removeItem(at: store.directory) }
+        let transport = ScriptedPDTHTTPTransport(exchanges: try fullScript([request: apiError(503, "SERVICE_UNAVAILABLE")]))
+
+        let result = try refresh(transport, store: store).refresh(cancellation: nil, progress: { _ in })
+
+        #expect(result.outcome == .degraded)
+        #expect(result.failures.map(\.phase) == [.performance])
+        #expect(result.failures.map(\.endpoint) == [endpoint])
+        #expect(store.lastSyncFailure()?.endpoint == endpoint)
+        #expect(try summaryCard(result).cagr == nil)
+        #expect(sent(transport.requests, to: "/v1/portfolio/gains").isEmpty == (endpoint == .performance))
     }
 
     @Test("A failed required base throws, keeps the last good snapshot, and records the failure")
@@ -472,19 +600,28 @@ struct PDTAPIBackgroundDetailRefreshTests {
         #expect(store.lastSyncFailure() == nil)
     }
 
-    @Test("Performance stays unavailable without degrading and never carries a prior period forward")
-    func performanceIsNotCarriedForward() throws {
-        let store = try seededStore {
-            $0.performance = PortfolioPerformanceSummary.build(totalGainPercentage: 0.25, periodStart: "2024-06-21", periodEnd: seededAsOf)
-        }
+    @Test(
+        "A refresh without performance never carries a prior period forward",
+        arguments: [
+            ("GET /v1/portfolio/performance" as ScriptedPDTHTTPTransport.Request, ok(#"{"data":{},"meta":[]}"#), PDTBackgroundDetailRefreshOutcome.completed),
+            ("GET /v1/portfolio/gains", apiError(503, "SERVICE_UNAVAILABLE"), .degraded),
+        ]
+    )
+    func performanceIsNotCarriedForward(
+        request: ScriptedPDTHTTPTransport.Request,
+        reply: ScriptedPDTHTTPTransport.Reply,
+        outcome: PDTBackgroundDetailRefreshOutcome
+    ) throws {
+        let store = try seededStore()
         defer { try? FileManager.default.removeItem(at: store.directory) }
-        #expect(try store.loadPriorSnapshotResult().snapshot?.performance != nil)
+        #expect(try store.loadPriorSnapshotResult().snapshot?.performance?.cagr != nil)
 
-        let result = try refresh(ScriptedPDTHTTPTransport(exchanges: try fullScript()), store: store)
+        let result = try refresh(ScriptedPDTHTTPTransport(exchanges: try fullScript([request: reply])), store: store)
             .refresh(cancellation: nil, progress: { _ in })
 
-        #expect(result.outcome == .completed)
-        #expect(try store.loadPriorSnapshotResult().snapshot?.performance == nil)
+        #expect(result.outcome == outcome)
+        #expect(try store.loadPriorSnapshotResult().snapshot?.performance?.cagr == nil)
+        #expect(try summaryCard(result).cagr == nil)
     }
 
     @Test("Closed, zero, negative, and unreadable holdings are filtered out and get no price request")
@@ -566,12 +703,30 @@ private typealias Exchange = (ScriptedPDTHTTPTransport.Request, ScriptedPDTHTTPT
 
 private let holdingsRequest: ScriptedPDTHTTPTransport.Request = "GET /v1/portfolio/holdings"
 
-private func fullScript(_ overrides: KeyValuePairs<ScriptedPDTHTTPTransport.Request, ScriptedPDTHTTPTransport.Reply> = [:]) throws -> [Exchange] {
+private let performanceRequests: Set<ScriptedPDTHTTPTransport.Request> = ["GET /v1/portfolio/performance", "GET /v1/portfolio/gains"]
+
+private func fullScript(
+    performanceFrom scenario: String = "full",
+    _ overrides: KeyValuePairs<ScriptedPDTHTTPTransport.Request, ScriptedPDTHTTPTransport.Reply> = [:]
+) throws -> [Exchange] {
+    let fixtures = packageRoot.appending(path: "docs/pdt/fixtures/api")
     let overridden = Set(overrides.map(\.key))
-    return try ScriptedPDTHTTPTransport.fixtureReplies(scenario: "full", apiFixtures: packageRoot.appending(path: "docs/pdt/fixtures/api"))
-        .filter { !$0.request.description.hasPrefix("GET /v1/symbol-quotes") && !overridden.contains($0.request) }
+    let full = try ScriptedPDTHTTPTransport.fixtureReplies(scenario: "full", apiFixtures: fixtures)
+        .filter { !$0.request.description.hasPrefix("GET /v1/symbol-quotes") && !performanceRequests.contains($0.request) }
+    let performance = try ScriptedPDTHTTPTransport.fixtureReplies(scenario: scenario, apiFixtures: fixtures)
+        .filter { performanceRequests.contains($0.request) }
+    return (full + performance)
+        .filter { !overridden.contains($0.request) }
         .map { ($0.request, .response(status: 200, body: $0.body)) }
         + overrides.map { ($0.key, $0.value) }
+}
+
+private func summaryCard(_ result: PDTBackgroundDetailRefreshResult) throws -> MenuRowPortfolioSummary {
+    try #require(result.descriptor.sections.flatMap(\.rows).first { $0.id == "summary.performance" }?.portfolioSummary)
+}
+
+private func sent(_ requests: [URLRequest], to path: String) -> [URLRequest] {
+    requests.filter { $0.url?.path == path }
 }
 
 private func syntheticScript(quoteIDs: [Int] = [], weights: [String]? = nil, holdingsJSON: String? = nil) -> [Exchange] {
@@ -586,6 +741,7 @@ private func syntheticScript(quoteIDs: [Int] = [], weights: [String]? = nil, hol
         ("GET /v1/x-ray", ok(#"{"data":{"items":[],"hasMore":false}}"#)),
         ("GET /v1/calendar-events", ok(emptyPage)),
         ("GET /v1/dividends", ok(emptyPage)),
+        ("GET /v1/portfolio/performance", ok(#"{"data":{"oldestPortfolioDate":null,"latestPortfolioDate":null},"meta":[]}"#)),
     ]
 }
 

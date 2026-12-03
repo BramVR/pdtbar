@@ -106,6 +106,7 @@ struct PortfolioSummaryTests {
 
         #expect(summary.cagr == expected)
         #expect(summary.totalIncrease == expected)
+        #expect(summary.performanceMetrics.map(\.isFigure) == [true, true])
     }
 
     @Test("Summary is above overview and owns all three portfolio metrics")
@@ -160,7 +161,7 @@ struct PortfolioSummaryTests {
         #expect(summary.cagr == nil)
         #expect(summary.totalIncrease == "+5.0%")
         #expect(summary.showsPerformance)
-        #expect(summary.accessibilityLabel == "Total portfolio value, EUR 51,200.00; Total increase, +5.0%")
+        #expect(summary.accessibilityLabel == "Total portfolio value, EUR 51,200.00; Total gain, +5.0%")
     }
 
     @Test("Short performance periods explain unavailable CAGR with values shown or hidden")
@@ -185,6 +186,7 @@ struct PortfolioSummaryTests {
 
         #expect(shown.cagr == "Too short to annualize")
         #expect(shown.totalIncrease == "+5.0%")
+        #expect(shown.performanceMetrics.map(\.isFigure) == [false, true])
         #expect(shown.accessibilityLabel.contains("CAGR, Too short to annualize"))
         #expect(hidden.totalValue == PortfolioValueDisplaySettings.hiddenPlaceholder)
         #expect(hidden.cagr == "Too short to annualize")

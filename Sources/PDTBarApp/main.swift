@@ -580,9 +580,12 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate
 
         let total = makeSummaryMetric(
             label: "Total portfolio value",
-            value: summary.totalValue
+            value: summary.totalValue,
+            valueFont: NSFont.monospacedDigitSystemFont(ofSize: NSFont.systemFontSize + 4, weight: .semibold)
         )
-        let metrics = summary.performanceMetrics.map { makeSummaryMetric(label: $0.label, value: $0.value) }
+        let metrics = summary.performanceMetrics.map {
+            makeSummaryMetric(label: $0.label, value: $0.value, valueColor: $0.isFigure ? .labelColor : .secondaryLabelColor)
+        }
         let performance = NSStackView(views: metrics)
         performance.orientation = .horizontal
         performance.alignment = .top
@@ -601,7 +604,7 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate
         NSLayoutConstraint.activate([
             grid.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: PortfolioSummaryGridLayout.horizontalPadding),
             grid.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -PortfolioSummaryGridLayout.horizontalPadding),
-            grid.topAnchor.constraint(equalTo: container.topAnchor, constant: 4),
+            grid.centerYAnchor.constraint(equalTo: container.centerYAnchor),
             grid.bottomAnchor.constraint(lessThanOrEqualTo: container.bottomAnchor, constant: -4),
             total.widthAnchor.constraint(equalTo: grid.widthAnchor),
             performance.widthAnchor.constraint(equalTo: grid.widthAnchor),
@@ -611,7 +614,9 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate
 
     private func makeSummaryMetric(
         label: String,
-        value: String
+        value: String,
+        valueFont: NSFont = NSFont.monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular),
+        valueColor: NSColor = .labelColor
     ) -> NSStackView {
         let labelField = NSTextField(labelWithString: label)
         labelField.font = NSFont.menuFont(ofSize: NSFont.smallSystemFontSize)
@@ -620,8 +625,8 @@ private final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate
         labelField.maximumNumberOfLines = 2
 
         let valueField = NSTextField(labelWithString: value)
-        valueField.font = NSFont.menuFont(ofSize: NSFont.systemFontSize)
-        valueField.textColor = NSColor.labelColor
+        valueField.font = valueFont
+        valueField.textColor = valueColor
         valueField.lineBreakMode = .byWordWrapping
         valueField.maximumNumberOfLines = 2
 

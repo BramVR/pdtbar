@@ -107,8 +107,11 @@ required base leaves the last good snapshot on disk. A failed optional phase
 keeps the prior facet and degrades the outcome. A failure that ends the sync
 skips every later phase, price batches included: lost access (`401`, `403`, an
 unreadable credential store) or a `429` that outlasts the client's own retries
-(`PDTSyncFailure.Kind.endsSync`). Performance is reported unavailable until the
-REST performance shapes are mapped.
+(`PDTSyncFailure.Kind.endsSync`). The last phase, performance, reads the
+portfolio's date bounds from `portfolio/performance` for the refresh day and,
+only when both bounds are plain days, the gain over them from
+`portfolio/gains`; `PortfolioPerformanceSummary.build` derives CAGR from those.
+Performance is never carried from a prior snapshot.
 
 `PDTSyncFailure` (`Sources/PDTBarCore/PDTSyncFailure.swift`) is why one PDT
 request of a sync failed: the phase, the `PDTAPIEndpoint`, a `Kind`, the

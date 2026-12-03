@@ -23,7 +23,7 @@ Het menubalkicoon is een compacte Concentration Stack. Het blijft zichtbaar zola
 - De tooltip en het toegankelijkheidslabel beschrijven de huidige status in woorden.
 - Als niets je aandacht vraagt, toont het icoon geen waarschuwing.
 
-Klik op het icoon om het menu te openen. Bovenaan staat een overzichtskaart: `Total portfolio value`, met `CAGR` en `Total increase` als PDT die cijfers heeft. Zonder open posities staat er `No open holdings`.
+Klik op het icoon om het menu te openen. Bovenaan staat een overzichtskaart: `Total portfolio value`, met `CAGR` en `Total gain` als PDT die cijfers heeft. Is je portefeuille jonger dan 90 dagen, dan staat er `Too short to annualize` in plaats van een CAGR. Zonder open posities staat er `No open holdings`.
 
 Het eerste onderdeel is `Pulse`, met de belangrijkste aandachtspunten of `All quiet`. Bij `All quiet` staat `No attention items right now.`, en als je het openklapt zie je `Open holdings`, het gewicht van je grootste posities en hoe actueel je `Prices` zijn.
 

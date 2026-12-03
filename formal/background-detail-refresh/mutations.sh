@@ -92,6 +92,11 @@ mutate partialPagesCommit FreshFacetReadEveryPage \
   "                    IF read = PagesOf(p)" \
   "                    IF read > 0"
 
+# preserveOptionalDetails starts carrying snapshot.performance from the prior snapshot.
+mutate performanceCarried PerformanceNeverCarried \
+  "    /\\ snap = [f \\in Facets |-> IF f \\in Carried THEN \"prior\" ELSE \"none\"]" \
+  "    /\\ snap = [f \\in Facets |-> \"prior\"]"
+
 # The throwIfCancelled before refreshedPulse is dropped.
 mutate noFinalCancelCheck AbortWritesNothing \
   "    /\\ phase' = IF cancelled THEN \"threw\" ELSE \"commit\"" \

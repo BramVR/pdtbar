@@ -23,7 +23,7 @@ The menu-bar icon is a compact Concentration Stack. It stays visible while PDTBa
 - The tooltip and accessibility label include the current status in words.
 - If nothing needs attention, the icon shows no alert.
 
-Click the icon to open the menu. It starts with a summary card: `Total portfolio value`, plus `CAGR` and `Total increase` when PDT has those figures. Without open holdings the card reads `No open holdings`.
+Click the icon to open the menu. It starts with a summary card: `Total portfolio value`, plus `CAGR` and `Total gain` when PDT has those figures. A portfolio younger than 90 days shows `Too short to annualize` instead of a CAGR. Without open holdings the card reads `No open holdings`.
 
 The first section is `Pulse`, which shows either the top attention items or `All quiet`. `All quiet` reads `No attention items right now.` and opens to `Open holdings`, the weight of your top holdings, and how current your `Prices` are.
 

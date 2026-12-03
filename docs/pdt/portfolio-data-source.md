@@ -111,8 +111,9 @@ Normalization the seam owns (all pure logic, no UI):
 - **X-ray holdings are weight-only in the normalized snapshot** for the status
   icon concentration scalar; underlying names/ISINs/tickers are not needed.
 - **Portfolio performance stays period-explicit.** Total value continues to use
-  normalized holdings/PDT's reported total source. Total increase comes directly
-  from `pdt-get-portfolio-gains.totalGainsPercentage` requested for PDT's
+  normalized holdings/PDT's reported total source. Total gain comes directly
+  from `totalGainsPercentage` (REST `GET /v1/portfolio/gains`, MCP
+  `pdt-get-portfolio-gains`) requested for PDT's
   `oldestPortfolioDate...latestPortfolioDate` bounds. Its fraction semantics
   (for example, `0.31` means 31%) were verified against the live API on
   **2026-07-29**. [PDT documents portfolio
@@ -175,11 +176,20 @@ Normalization the seam owns (all pure logic, no UI):
 
 The PDT REST API is the only data path. What it does not cover yet:
 
-- **Performance and gains.** `PDTAPIResource.performance` and `.gains` exist,
-  but the refresh does not map them (#246 scope). With neither figure, the
-  menu summary shows the total alone; with one, that figure fills the row by
-  itself. A prior period's performance is never carried forward.
-  Scenario fixtures still carry performance for engine tests.
+- **Performance and gains: mapped by the background refresh, not seen live
+  on REST** (#328). The refresh asks `portfolio/performance` for the refresh
+  day only (`dateFrom = dateTo = asOf`), because it needs only the
+  portfolio-level `oldestPortfolioDate` and `latestPortfolioDate`. If PDT
+  clamps those bounds to the requested window, elapsed days become 0 and no
+  CAGR shows, instead of a wrong year-to-date CAGR. Only when both bounds are
+  strict `yyyy-MM-dd` days does it ask `portfolio/gains` for
+  `oldest...latest`. `totalGainsPercentage` is read as a numeric string
+  (openapi v0.10.1) or a JSON number (MCP era). A missing, null, or
+  non-numeric value, or bounds that do not parse, leave CAGR out without
+  degrading. A failed request degrades the refresh like any optional phase.
+  A prior period's performance is never carried forward. The first fetch
+  (`PDTAPIDataSource`) reads no performance, so the summary shows the total
+  alone until the first background refresh completes.
 - **Token expiry in Data health.** ADR-0002 §8 asks for the expiry date and an
   `expiring_soon` warning. Nothing reads `expiresAt` yet (left by #287).
 - **Not read.** Corporate actions, benchmarks, transactions, and cash

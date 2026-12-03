@@ -373,6 +373,7 @@ private func replay(
 ) throws -> ReplayRun {
     let transport = ScriptedPDTHTTPTransport(
         exchanges: try ScriptedPDTHTTPTransport.fixtureReplies(scenario: scenario, apiFixtures: packageRoot.appending(path: "docs/pdt/fixtures/api"))
+            .filter { !["GET /v1/portfolio/performance", "GET /v1/portfolio/gains"].contains($0.request) }
             .map { ($0.request, .response(status: 200, body: $0.body)) }
     )
     let recorder = FailureRecorder()

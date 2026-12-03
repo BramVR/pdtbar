@@ -15,13 +15,15 @@
   },
   "assumedNotSeenLive": [
     "Calendar-event, dividend, and symbol-quote row fields match the retired PDT MCP tools.",
-    "X-ray items carry weight (0-100) beside symbolName."
+    "X-ray items carry weight (0-100) beside symbolName.",
+    "Performance and gains bodies follow openapi v0.10.1 PortfolioPerformanceResource and PortfolioGainsResource in a {data, meta} envelope: oldestPortfolioDate and latestPortfolioDate as yyyy-MM-dd, totalGainsPercentage as a fraction. full sends the percentage as a numeric string (openapi), quiet-no-pressure as a JSON number (MCP era); concentration-pressure has no bounds, so it gets no gains request."
   ],
   "requestNote": "Each request names the endpoint and, where one endpoint answers more than once, the parameter that tells the replies apart. Date windows, page sizes, and price ids follow the replay's asOf and request policy.",
   "scenarios": {
     "concentration-pressure": [
       { "file": "01-holdings.json", "request": "GET /v1/portfolio/holdings" },
-      { "file": "02-distributions.json", "request": "GET /v1/portfolio/distributions" }
+      { "file": "02-distributions.json", "request": "GET /v1/portfolio/distributions" },
+      { "file": "03-performance.json", "request": "GET /v1/portfolio/performance" }
     ],
     "full": [
       { "file": "01-holdings.json", "request": "GET /v1/portfolio/holdings" },
@@ -37,13 +39,17 @@
       { "file": "11-symbol-quotes-5004.json", "request": "GET /v1/symbol-quotes?symbolId=5004" },
       { "file": "12-symbol-quotes-5010.json", "request": "GET /v1/symbol-quotes?symbolId=5010" },
       { "file": "13-symbol-quotes-5013.json", "request": "GET /v1/symbol-quotes?symbolId=5013" },
-      { "file": "14-prices-batch.json", "request": "GET /v1/prices/batch" }
+      { "file": "14-prices-batch.json", "request": "GET /v1/prices/batch" },
+      { "file": "15-performance.json", "request": "GET /v1/portfolio/performance" },
+      { "file": "16-gains.json", "request": "GET /v1/portfolio/gains" }
     ],
     "quiet-no-pressure": [
       { "file": "01-holdings.json", "request": "GET /v1/portfolio/holdings" },
       { "file": "02-distributions.json", "request": "GET /v1/portfolio/distributions" },
       { "file": "03-calendar-events.json", "request": "GET /v1/calendar-events?page=1" },
-      { "file": "04-prices-batch.json", "request": "GET /v1/prices/batch" }
+      { "file": "04-prices-batch.json", "request": "GET /v1/prices/batch" },
+      { "file": "05-performance.json", "request": "GET /v1/portfolio/performance" },
+      { "file": "06-gains.json", "request": "GET /v1/portfolio/gains" }
     ]
   }
 }

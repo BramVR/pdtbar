@@ -328,6 +328,8 @@ public struct MenuRowBarChart: Codable, Equatable {
 }
 
 public struct MenuRowPortfolioSummary: Codable, Equatable {
+    public static let cagrTooShort = "Too short to annualize"
+
     public var totalValue: String
     /// Nil when PDT has no figure, so the card leaves the cell out instead of saying Unavailable.
     public var cagr: String?
@@ -339,9 +341,9 @@ public struct MenuRowPortfolioSummary: Codable, Equatable {
         self.totalIncrease = totalIncrease
     }
 
-    public var performanceMetrics: [(label: String, value: String)] {
-        [("CAGR", cagr), ("Total increase", totalIncrease)].compactMap { label, value in
-            value.map { (label, $0) }
+    public var performanceMetrics: [(label: String, value: String, isFigure: Bool)] {
+        [("CAGR", cagr), ("Total gain", totalIncrease)].compactMap { label, value in
+            value.map { (label, $0, $0 != Self.cagrTooShort) }
         }
     }
 

@@ -284,6 +284,8 @@ private func syncReplies() -> [ScriptedPDTHTTPTransport.Request: ScriptedPDTHTTP
         "GET /v1/calendar-events": emptyPage,
         "GET /v1/dividends": emptyPage,
         "GET /v1/prices/batch": #"{"data":{"prices":[[{"date":"2026-06-22","closeAdjusted":"10.00","closeCurrency":"EUR","symbolQuoteId":1}]]}}"#,
+        "GET /v1/portfolio/performance": #"{"data":{"oldestPortfolioDate":"2024-06-22","latestPortfolioDate":"2026-06-22"},"meta":[]}"#,
+        "GET /v1/portfolio/gains": #"{"data":{"totalGainsPercentage":"0.21"},"meta":[]}"#,
     ]
     return bodies.mapValues { .response(status: 200, body: Data($0.utf8)) }
 }

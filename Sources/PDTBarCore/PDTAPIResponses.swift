@@ -194,6 +194,53 @@ struct APIPrice: Decodable {
     }
 }
 
+struct APIPerformanceEnvelope: Decodable {
+    struct Body: Decodable {
+        var oldestPortfolioDate: String?
+        var latestPortfolioDate: String?
+
+        enum CodingKeys: String, CodingKey {
+            case oldestPortfolioDate
+            case latestPortfolioDate
+        }
+
+        init(from decoder: Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            oldestPortfolioDate = try? container.decodeIfPresent(String.self, forKey: .oldestPortfolioDate)
+            latestPortfolioDate = try? container.decodeIfPresent(String.self, forKey: .latestPortfolioDate)
+        }
+    }
+
+    var data: Body
+
+    var portfolioPeriod: (start: String, end: String)? {
+        guard let start = data.oldestPortfolioDate, let end = data.latestPortfolioDate,
+              let startDay = performanceDate(start), let endDay = performanceDate(end),
+              startDay <= endDay
+        else {
+            return nil
+        }
+        return (start, end)
+    }
+}
+
+struct APIGainsEnvelope: Decodable {
+    struct Body: Decodable {
+        var totalGainsPercentage: Double?
+
+        enum CodingKeys: String, CodingKey {
+            case totalGainsPercentage
+        }
+
+        init(from decoder: Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            totalGainsPercentage = try? container.decodeNumberIfPresent(.totalGainsPercentage)
+        }
+    }
+
+    var data: Body
+}
+
 private struct APIMoney: Decodable {
     var money: Money
 

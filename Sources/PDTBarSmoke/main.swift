@@ -1745,6 +1745,7 @@ private func scriptedAPISnapshotSmoke(arguments: [String]) throws -> SmokeReport
     let secret = "pdt_scripted_smoke_secret"
     let transport = ScriptedPDTHTTPTransport(
         exchanges: try ScriptedPDTHTTPTransport.fixtureReplies(scenario: "full", apiFixtures: packageRoot.appending(path: "docs/pdt/fixtures/api"))
+            .filter { !["GET /v1/portfolio/performance", "GET /v1/portfolio/gains"].contains($0.request) }
             .map { ($0.request, .response(status: 200, body: $0.body)) }
     )
     let failures = SmokeSyncFailureRecorder()
@@ -4400,6 +4401,8 @@ private func scriptedAPIBackgroundRefreshEvents() -> [String] {
         "request /v1/calendar-events",
         "request /v1/dividends",
         "request /v1/prices/batch",
+        "request /v1/portfolio/performance",
+        "request /v1/portfolio/gains",
     ]
 }
 

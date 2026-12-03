@@ -159,6 +159,8 @@ private func checkAPIBackgroundDetailRefresh() throws {
             "GET /v1/calendar-events": checkReply(emptyPage),
             "GET /v1/dividends": checkReply(emptyPage),
             "GET /v1/prices/batch": priceReply,
+            "GET /v1/portfolio/performance": checkReply(#"{"data":{"oldestPortfolioDate":"2024-03-28","latestPortfolioDate":"2026-03-28"},"meta":[]}"#),
+            "GET /v1/portfolio/gains": checkReply(#"{"data":{"totalGainsPercentage":"0.21"},"meta":[]}"#),
         ])
     }
     func refresh(_ transport: ScriptedPDTHTTPTransport) throws -> PDTBackgroundDetailRefreshResult {
@@ -242,6 +244,8 @@ private func checkPDTAPIDataHealth() throws {
         "GET /v1/calendar-events": checkReply(emptyPage),
         "GET /v1/dividends": checkReply(emptyPage),
         "GET /v1/prices/batch": checkReply(#"{"data":{"prices":[[{"date":"2026-03-27","closeAdjusted":"10.00","closeCurrency":"EUR","symbolQuoteId":1}]]}}"#),
+        "GET /v1/portfolio/performance": checkReply(#"{"data":{"oldestPortfolioDate":"2024-03-28","latestPortfolioDate":"2026-03-28"},"meta":[]}"#),
+        "GET /v1/portfolio/gains": checkReply(#"{"data":{"totalGainsPercentage":"0.21"},"meta":[]}"#),
     ], asOf: "2026-03-28").refresh()
 
     let savedCopy = try require(
