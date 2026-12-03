@@ -14,6 +14,7 @@ PDTBar is a quiet macOS menu bar companion for your Portfolio Dividend Tracker p
 
 ## What you see
 
+- Summary card: total portfolio value, CAGR, and total gain at the top of the menu.
 - Concentration: which positions carry the most weight.
 - Income events: dividend and cash-flow moments coming up.
 - Big movers: holdings that clearly moved.
@@ -44,7 +45,7 @@ Homebrew is not supported yet. A public app download is not posted yet either, s
 
 The [install guide](install.en.md) covers first-use steps and setup messages.
 
-The [features guide](features.en.md) has more detail on Pulse, Allocation, Income, Big movers, Data, and Actions.
+The [features guide](features.en.md) has more detail on the summary card, Pulse, Allocation, Income, Big movers, Data, and Actions.
 
 ## Trust and privacy
 

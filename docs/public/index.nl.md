@@ -12,10 +12,11 @@ description: "PDTBar toont in de macOS-menubalk wat er nu toe doet in je Portfol
 
 PDTBar toont in de macOS-menubalk wat er nu toe doet in je Portfolio Dividend Tracker-portefeuille. De app leest je portefeuille rechtstreeks uit PDT, met alleen leesrechten, en verandert niets.
 
-Je ziet in één oogopslag waar het zwaartepunt van je portefeuille ligt, welke inkomsten eraan komen, welke posities opvallend bewegen, hoe actueel je gegevens zijn en wanneer niets je aandacht vraagt.
+Je ziet in één oogopslag hoeveel je portefeuille waard is, waar het zwaartepunt van je portefeuille ligt, welke inkomsten eraan komen, welke posities opvallend bewegen, hoe actueel je gegevens zijn en wanneer niets je aandacht vraagt.
 
 ## Wat je ziet
 
+- Overzichtskaart: totale portefeuillewaarde, CAGR en totale winst bovenaan het menu.
 - Concentratie: welke posities het zwaarst wegen.
 - Inkomsten: dividend- en cashflowmomenten die eraan komen.
 - Grote bewegingen: posities met duidelijke koersbewegingen.
@@ -46,7 +47,7 @@ Homebrew wordt nog niet ondersteund. Er is ook nog geen publieke download van de
 
 Op de pagina [Installeren](install.nl.md) staan de eerste stappen en de meldingen die je bij het instellen kunt tegenkomen.
 
-Op de pagina [Functionaliteiten](features.nl.md) lees je meer over Pulse, Allocation, Income, Big movers, Data en Actions.
+Op de pagina [Functionaliteiten](features.nl.md) lees je meer over de overzichtskaart, Pulse, Allocation, Income, Big movers, Data en Actions.
 
 ## Privacy
 

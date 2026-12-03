@@ -12,7 +12,7 @@ description: "Detailed guide to PDTBar's menu-bar pulse, portfolio sections, ref
 
 PDTBar shows what is worth noticing in your Portfolio Dividend Tracker portfolio right now.
 
-The app keeps the full dashboard in PDT and uses the macOS menu bar for a shorter view: a status icon, a ranked pulse, and drill-down sections for the facts behind it.
+The app keeps the full dashboard in PDT and uses the macOS menu bar for a shorter view: a status icon, a summary card, a ranked pulse, and drill-down sections for the facts behind it.
 
 ## Menu-bar pulse
 
@@ -25,7 +25,7 @@ The menu-bar icon is a compact Concentration Stack. It stays visible while PDTBa
 
 Click the icon to open the menu. It starts with a summary card: `Total portfolio value`, plus `CAGR` and `Total gain` when PDT has those figures. A portfolio younger than 90 days shows `Too short to annualize` instead of a CAGR. Without open holdings the card reads `No open holdings`.
 
-The first section is `Pulse`, which shows either the top attention items or `All quiet`. `All quiet` reads `No attention items right now.` and opens to `Open holdings`, the weight of your top holdings, and how current your `Prices` are.
+Below the card, `Pulse` shows either the top attention items or `All quiet`. `All quiet` reads `No attention items right now.` and opens to `Open holdings`, the weight of your top holdings, and how current your `Prices` are.
 
 ## Attention items
 
