@@ -54,9 +54,10 @@ struct MenuMeasureReportTests {
     @Test("Default report writes no amounts, holding names, quote ids, or dates")
     func defaultReportHasNoRawValues() throws {
         let json = String(decoding: try JSONEncoder().encode(report(includeText: false)), as: UTF8.self)
+            .replacingOccurrences(of: #""primaryLabelDigest":"[0-9a-f]{16}""#, with: "", options: .regularExpression)
 
         for secret in ["64,000", "24.2", "78.00", "Nova", "Helix", "9001", "9003", "2026-06-24", "EUR"] {
-            #expect(!json.contains(secret), "\(secret) leaked")
+            #expect(json.range(of: secret, options: .caseInsensitive) == nil, "\(secret) leaked")
         }
     }
 
