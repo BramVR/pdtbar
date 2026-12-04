@@ -168,8 +168,11 @@ test("docs-site builds bilingual public artifact from allowlisted pages", () => 
     assert.match(index, /Installeer PDTBar/);
     assert.match(index, /Homebrew wordt nog niet ondersteund/);
     assert.match(index, /PDTBar\.app\.zip/);
-    assert.deepEqual(imageNamed(index, "pdtbar-menu.png"), { src: "pdtbar-menu.png", width: "768", height: "1518", alt: strings.nl.captureAlt });
-    assert.deepEqual(imageNamed(english, "pdtbar-menu.png"), { src: "../pdtbar-menu.png", width: "768", height: "1518", alt: strings.en.captureAlt });
+    const capture = fs.readFileSync(path.join(outDir, menuCapture.file));
+    const [width, height] = [String(capture.readUInt32BE(16)), String(capture.readUInt32BE(20))];
+    assert.deepEqual([width, height], [String(menuCapture.width), String(menuCapture.height)], "menu-capture.mjs width and height should match pdtbar-menu.png");
+    assert.deepEqual(imageNamed(index, "pdtbar-menu.png"), { src: "pdtbar-menu.png", width, height, alt: strings.nl.captureAlt });
+    assert.deepEqual(imageNamed(english, "pdtbar-menu.png"), { src: "../pdtbar-menu.png", width, height, alt: strings.en.captureAlt });
     assert.doesNotMatch(index, /pulse-fill/);
     assert.match(index, /application\/ld\+json/);
     assert.match(index, /"@type":"SoftwareApplication"/);

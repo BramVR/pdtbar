@@ -25,7 +25,8 @@ export const strings = {
     figureLabel: "Fig. 1",
     figureCaption: "The open menu, shown with fixture data.",
     captureAlt:
-      "The open PDTBar menu. Pulse shows EUR 51,200.00 and All quiet, with no attention items right now. Below it are Allocation with a portfolio bar chart, Income with no income events, Big movers with Nova Lithography at 1.4%, Data with prices current through 2026-06-22, and the actions Refresh now and Open PDT.",
+      "The open PDTBar menu. The summary card at the top shows Total portfolio value EUR 51,200.00, CAGR +10.0%, and Total gain +21.0%. Below it are Pulse with All quiet and no attention items right now, Allocation with a portfolio bar chart, Income with no income events in the next window, Big movers with Nova Lithography at +1.4%, Data with prices current through 2026-06-22, and the actions Refresh now, Open PDT, and Settings.",
+    calloutSummary: "Summary card",
     calloutQuiet: "All quiet",
     calloutConcentration: "Concentration",
     calloutIncome: "Income events",
@@ -60,7 +61,8 @@ export const strings = {
     figureLabel: "Afb. 1",
     figureCaption: "Het geopende menu, hier met testgegevens.",
     captureAlt:
-      "Het geopende PDTBar-menu. Pulse toont EUR 51.200,00 en All quiet, zonder aandachtspunten op dit moment. Daaronder staan Allocation met een staafdiagram van de portefeuille, Income zonder inkomstenmomenten, Big movers met Nova Lithography op 1,4%, Data met prijzen die actueel zijn tot en met 2026-06-22, en de acties Refresh now en Open PDT.",
+      "Het geopende PDTBar-menu. De overzichtskaart bovenaan toont Total portfolio value EUR 51,200.00, CAGR +10.0% en Total gain +21.0%. Daaronder staan Pulse met All quiet zonder aandachtspunten op dit moment, Allocation met een staafdiagram van de portefeuille, Income zonder inkomstenmomenten in de komende periode, Big movers met Nova Lithography op +1.4%, Data met prijzen die actueel zijn tot en met 2026-06-22, en de acties Refresh now, Open PDT en Settings.",
+    calloutSummary: "Overzichtskaart",
     calloutQuiet: "Geen bijzonderheden",
     calloutConcentration: "Concentratie",
     calloutIncome: "Inkomsten",

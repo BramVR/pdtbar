@@ -12,7 +12,7 @@ description: "Uitleg over de samenvatting in de menubalk, de onderdelen van het 
 
 PDTBar laat zien wat nu je aandacht verdient in je Portfolio Dividend Tracker-portefeuille.
 
-Het volledige dashboard blijft in PDT. In de macOS-menubalk staat een kortere weergave: een statusicoon, Pulse met aandachtspunten op volgorde en onderdelen met de feiten erachter.
+Het volledige dashboard blijft in PDT. In de macOS-menubalk staat een kortere weergave: een statusicoon, een overzichtskaart, Pulse met aandachtspunten op volgorde en onderdelen met de feiten erachter.
 
 ## Menubalksamenvatting
 
@@ -25,7 +25,7 @@ Het menubalkicoon is een compacte Concentration Stack. Het blijft zichtbaar zola
 
 Klik op het icoon om het menu te openen. Bovenaan staat een overzichtskaart: `Total portfolio value`, met `CAGR` en `Total gain` als PDT die cijfers heeft. Is je portefeuille jonger dan 90 dagen, dan staat er `Too short to annualize` in plaats van een CAGR. Zonder open posities staat er `No open holdings`.
 
-Het eerste onderdeel is `Pulse`, met de belangrijkste aandachtspunten of `All quiet`. Bij `All quiet` staat `No attention items right now.`, en als je het openklapt zie je `Open holdings`, het gewicht van je grootste posities en hoe actueel je `Prices` zijn.
+Onder de kaart staat `Pulse`, met de belangrijkste aandachtspunten of `All quiet`. Bij `All quiet` staat `No attention items right now.`, en als je het openklapt zie je `Open holdings`, het gewicht van je grootste posities en hoe actueel je `Prices` zijn.
 
 ## Aandachtspunten
 
