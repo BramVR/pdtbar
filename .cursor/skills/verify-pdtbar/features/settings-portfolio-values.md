@@ -8,7 +8,7 @@ Proof that it works: after toggling `Show portfolio values` off, the reopened me
 
 - Opening Settings from the menu, which closes the menu first.
 - The `Show portfolio values` toggle.
-- Masking in summary, allocation, detail rows, the `Prices` submenu (the price hides, its date stays), and the cash drag in Pulse.
+- Masking in the summary card's total (its `CAGR` and `Total gain` are percentages, not money, and stay), allocation, detail rows, the `Prices` submenu (the price hides, its date stays), and the cash drag in Pulse.
 
 ## How to get to it (user POV)
 

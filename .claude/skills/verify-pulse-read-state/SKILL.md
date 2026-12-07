@@ -15,7 +15,7 @@ description: "Check mark-as-read, pulse read-state reset, or snapshot commit cha
 
 ## Coverage
 
-Sync commit: `b59937f` (#326). The 2026-11-30 upkeep read every covered hunk from `cd4d474` (#307): #315 and #323 drop comments only, #319 wraps the detail text of `concentrationItems` in `PortfolioValueText`, and #316 changes Big movers only. None writes either guarded file or changes a step the model tracks. Action comments name symbols, never line numbers. The Current findings traces below are history on `1b6ffd4`; names there that the code no longer has are plain text, not code spans.
+Sync commit: `8fe3153` (#332). The 2026-12-07 upkeep read every covered hunk from `b59937f`: #330 adds the refresh's performance phase and restyles the summary card, and #329 and #332 change tests and docs only. None writes either guarded file or changes a step the model tracks. Action comments name symbols, never line numbers. The Current findings traces below are history on `1b6ffd4`; names there that the code no longer has are plain text, not code spans.
 
 `Sources/PDTBarCore/Persistence.swift`:
 - `PulseReadStore` (`mutationQueue`, `load`, `markRead`, `removeReadFingerprints`) and `OwnerOnlyLocalStore.write` (temp file + rename, so writes are atomic).
@@ -33,7 +33,7 @@ Sync commit: `b59937f` (#326). The 2026-11-30 upkeep read every covered hunk fro
 
 `Sources/PDTBarApp/main.swift`: `launch`, `startCachedPulseLoad`, `startFirstPortfolioFetch`, `finishFirstPortfolioFetch`, `startBackgroundPortfolioRefresh`, `finishBackgroundPortfolioRefresh`, `markPulseItemRead`, `applicationWillTerminate`.
 
-If `git diff b59937f -- <file>` shows changes inside any symbol above, recheck the model against the code before trusting a pass.
+If `git diff 8fe3153 -- <file>` shows changes inside any symbol above, recheck the model against the code before trusting a pass.
 
 ## Run
 

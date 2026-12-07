@@ -21,7 +21,7 @@ description: "Check a PDT API background detail refresh change against its TLA+ 
 
 ## Covered code and sync commit
 
-Sync commit: `b59937f` (#326). The model was last confirmed against the code at this commit. The 2026-11-30 upkeep read every covered hunk from `cd4d474` (#307): #315 and #323 drop comments only, and #320 moves `ScriptedPDTHTTPTransport` out of `PDTAPIClient.swift` and makes each scripted reply name its request. No covered symbol changed. #328 then made performance an optional phase that requests, can fail, and records like the facets. The model, its `PerformanceNeverCarried` invariant, and the `performanceCarried` row were updated with that change, so a diff from `b59937f` shows the performance closure as already modeled.
+Sync commit: `8fe3153` (#332). The model was last confirmed against the code at this commit. The 2026-12-07 upkeep read every covered hunk from `b59937f`: #330 (issue #328) made performance an optional phase that requests, can fail, and records like the facets, and updated the model, its `PerformanceNeverCarried` invariant, and the `performanceCarried` row in the same change. Its later fix that sends `.gains` only for ordered `yyyy-MM-dd` bounds (`APIPerformanceEnvelope.portfolioPeriod`, `performanceDate`) stays inside the model's "bounds parse or not" choice. `preserveOptionalDetails` still does not carry `snapshot.performance`. #329 and #332 touch no covered symbol.
 
 - `PDTAPIBackgroundDetailRefresh.refresh` in `Sources/PDTBarCore/PDTAPIBackgroundDetailRefresh.swift`: the checkpoints, `setLastSyncFailure(nil)`, the base fetch and its catch, `record`, `optionalPhase`, the three facet closures, the price batch loop, the performance closure (`.performance` for the refresh day, then `.gains` only when `APIPerformanceEnvelope.portfolioPeriod` parses) and the final checkpoint after it, the outcome, the `refreshedPulse` call, `setLastSyncFailure(failures.last)`. Also `fetch` and `throwIfCancelled` in the same type.
 - `PDTAPIBackgroundDetailRefresh.preserveOptionalDetails` and `priceSeriesWithPriorFallback`. #250 moved these statics from the deleted Claude PDTBackgroundDetailRefresh without a behavior change.
@@ -33,7 +33,7 @@ Sync commit: `b59937f` (#326). The model was last confirmed against the code at 
 Every action's comment names the statement or symbol it models. To see whether a change touches this model, run:
 
 ```bash
-git diff b59937f -- Sources/PDTBarCore/PDTAPIBackgroundDetailRefresh.swift Sources/PDTBarCore/PDTSyncFailure.swift Sources/PDTBarCore/PDTAPIClient.swift Sources/PDTBarCore/Persistence.swift Sources/PDTBarCore/PDTCancellation.swift
+git diff 8fe3153 -- Sources/PDTBarCore/PDTAPIBackgroundDetailRefresh.swift Sources/PDTBarCore/PDTSyncFailure.swift Sources/PDTBarCore/PDTAPIClient.swift Sources/PDTBarCore/Persistence.swift Sources/PDTBarCore/PDTCancellation.swift
 ```
 
 Recheck the model when a hunk falls inside one of the symbols above.
@@ -54,7 +54,7 @@ Expected at the sync commit:
 
 ## Mutations
 
-Each row breaks one statement of the model the way a code change could. Each was confirmed at `bcbbcf9`, `cd4d474`, and `b59937f`, and again with #328's performance phase.
+Each row breaks one statement of the model the way a code change could. Each was confirmed at `bcbbcf9`, `cd4d474`, `b59937f`, and `8fe3153`.
 
 - `perPhaseCommit`: an optional phase that refreshed its facet commits it, the Claude refresh's shape. Caught by `OneCommitAtEnd`.
 - `optionalIgnoresSyncEnded`: `optionalPhase` loses `guard !syncEnded`. Caught by `NoRequestAfterSyncEnded`.
